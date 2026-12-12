@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import {
-  Activity, ArrowDownRight, ArrowUpRight, AudioLines, Blocks, Bot, Check,
-  ChevronDown, CircleHelp, Command, Cpu, ExternalLink, Film, Github, Image,
+  Activity, ArrowUpRight, AudioLines, Blocks, Check,
+  ChevronDown, CircleHelp, Cpu, ExternalLink, Film, Github, Image,
   LayoutDashboard, Menu, MessageSquare, MoreHorizontal, Search, Settings2,
   ShieldCheck, Sparkles, Workflow, X, Zap, Code2, type LucideIcon,
 } from 'lucide-react'
@@ -43,7 +43,6 @@ function App() {
     [item.name, item.category, item.description].join(' ').toLowerCase().includes(query.toLowerCase()),
   ), [query])
 
-  const availableCount = modules.filter((m) => m.status === 'Disponível em breve').length
 
   return (
     <div className="app-shell">
