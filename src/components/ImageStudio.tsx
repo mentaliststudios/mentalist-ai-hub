@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { Download, ImagePlus, KeyRound, LoaderCircle, Palette, RefreshCw, ShieldCheck } from 'lucide-react'
+import { Download, ImagePlus, KeyRound, LoaderCircle, Palette, ShieldCheck } from 'lucide-react'
 import './ImageStudio.css'
 
 export default function ImageStudio() {
