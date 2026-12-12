@@ -3,6 +3,8 @@
 Last updated: 2026-12-12
 
 ## Current milestone
+Visual refresh and local creative library implemented in the repository; production deployment and full build verification remain pending.
+
 Deployment published; frontend build, typecheck and Worker tests passed in GitHub Actions. End-to-end runtime verification is the remaining deployment check.
 
 ## Repository
@@ -16,7 +18,8 @@ Deployment published; frontend build, typecheck and Worker tests passed in GitHu
 |---|---|---|
 | Repository and governance | Complete | Private repo; project constraints documented |
 | React + TypeScript + Vite foundation | Complete | Latest GitHub Actions build and typecheck passed |
-| Dashboard shell | Implemented | Responsive navigation, catalog, search and settings |
+| Dashboard shell | Refreshed | Cleaner dark visual system, larger typography, responsive layout, transitions and reduced-motion support |
+| Creative Library | Implemented | IndexedDB-backed local storage for chats, Kokoro audio, FLUX images, video storyboards and transcripts; no cloud sync |
 | AI Chat UI | Implemented | Dedicated view, session-only access key, conversation UI |
 | Coding Lab | Implemented | Specialized coding assistant; does not execute or edit repositories |
 | Video Studio | Implemented (pre-production only) | Storyboard, scene breakdown and model prompts; no video rendering |
@@ -29,6 +32,9 @@ Deployment published; frontend build, typecheck and Worker tests passed in GitHu
 | Full UI typecheck/build | Passed | GitHub Actions run #79, all steps successful |
 
 ## Current implementation
+- Added a unified Library view with filters, search, previews and deletion for locally stored chats and generated assets.
+- Chat conversations are saved after successful AI replies; generated audio, images, video blueprints and transcripts are saved to browser IndexedDB.
+- Visual refresh adds larger type, improved contrast, softer gradients, hover transitions, entrance motion, and animated generation feedback.
 - Dashboard modules are not falsely marked as connected.
 - Added protected `POST /api/chat`, `/api/code`, `/api/video-plan`, `/api/automation-plan`, `/api/transcribe`, and `/api/image` Worker endpoints.
 - Chat uses `@cf/zai-org/glm-4.7-flash`; transcription uses Whisper Large v3 Turbo; image generation uses FLUX.1 Schnell.
