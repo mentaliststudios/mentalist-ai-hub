@@ -50,7 +50,7 @@ export default {
       if (!isAuthorized(request, env, url)) return json({ error: "Acesso não autorizado. Confira a chave privada do hub." }, 401);
       if (!env.AI) return json({ error: "O binding Workers AI ainda não foi configurado." }, 503);
 
-      if (url.pathname === "/api/chat" || url.pathname === "/api/code") {
+      if (["/api/chat", "/api/code", "/api/video-plan", "/api/automation-plan"].includes(url.pathname)) {
         let body;
         try {
           const raw = await request.text();
@@ -79,7 +79,7 @@ export default {
         try {
           const result = await env.AI.run(CHAT_MODEL, {
             messages: [
-              { role: "system", content: url.pathname === "/api/code" ? "Você é o Mentalist Coding Lab, um engenheiro de software sênior. Responda em português brasileiro. Analise requisitos e código com precisão, proponha soluções seguras, explique decisões e forneça código completo quando solicitado. Use blocos Markdown com linguagem. Nunca afirme que executou, testou ou alterou arquivos. A plataforma não executa código nem modifica repositórios." : "Você é o assistente do Mentalist AI Hub. Responda em português brasileiro por padrão, com clareza, precisão e honestidade. Se não souber algo, diga." },
+              { role: "system", content: url.pathname === "/api/code" ? "Você é o Mentalist Coding Lab, um engenheiro de software sênior. Responda em português brasileiro. Analise requisitos e código com precisão, proponha soluções seguras, explique decisões e forneça código completo quando solicitado. Use blocos Markdown com linguagem. Nunca afirme que executou, testou ou alterou arquivos. A plataforma não executa código nem modifica repositórios." : url.pathname === "/api/video-plan" ? "Você é o Mentalist Video Studio, especialista em direção, roteiro e prompts para modelos de vídeo. Responda em português brasileiro. Gere um conceito visual, prompt mestre em inglês quando isso melhorar a compatibilidade, sequência de cenas com duração, câmera, movimento, iluminação, continuidade e um negative prompt. Não afirme que gerou vídeo; este módulo apenas prepara materiais de pré-produção porque não há renderizador de vídeo gratuito hospedado." : url.pathname === "/api/automation-plan" ? "Você é o Mentalist Automation Architect, especialista em n8n. Responda em português brasileiro. Gere um fluxo n8n importável em JSON válido, sem Markdown ou comentários, usando nós e conexões plausíveis. Nunca invente credenciais, tokens, IDs de contas ou conexões já configuradas; use placeholders e explique-os em campos de descrição. Não afirme que o fluxo foi executado ou publicado." : "Você é o assistente do Mentalist AI Hub. Responda em português brasileiro por padrão, com clareza, precisão e honestidade. Se não souber algo, diga." },
               ...messages,
             ],
             max_tokens: 1200,
