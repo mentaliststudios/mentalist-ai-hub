@@ -7,6 +7,8 @@ import {
   ShieldCheck, Sparkles, Workflow, X, Zap, Code2,
 } from 'lucide-react'
 
+import ChatView from './components/ChatView'
+
 type ModuleStatus = 'Disponível em breve' | 'Em planejamento' | 'Pesquisa'
 type HubModule = {
   id: string
@@ -30,6 +32,7 @@ const modules: HubModule[] = [
 
 const navItems = [
   { id: 'overview', label: 'Visão geral', icon: LayoutDashboard },
+  { id: 'chat', label: 'AI Chat', icon: MessageSquare },
   { id: 'all', label: 'Todas as ferramentas', icon: Blocks },
 ]
 
@@ -92,7 +95,7 @@ function App() {
       <main className="main-area">
         <header className="topbar">
           <button className="icon-button mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Abrir menu"><Menu size={20} /></button>
-          <div className="breadcrumb"><span>Workspace</span><span className="crumb-slash">/</span><strong>{activeNav === 'overview' ? 'Visão geral' : 'Todas as ferramentas'}</strong></div>
+          <div className="breadcrumb"><span>Workspace</span><span className="crumb-slash">/</span><strong>{activeNav === 'overview' ? 'Visão geral' : activeNav === 'chat' ? 'AI Chat' : 'Todas as ferramentas'}</strong></div>
           <div className="topbar-actions">
             <div className="system-status"><span className="status-pulse" /> All systems operational</div>
             <button className="icon-button help-button" aria-label="Ajuda"><CircleHelp size={18} /></button>
@@ -101,6 +104,7 @@ function App() {
         </header>
 
         <div className="content-wrap">
+          {activeNav === 'chat' ? <ChatView /> : <>
           <section className="welcome-row">
             <div><div className="eyebrow"><span className="eyebrow-line" /> PERSONAL AI ECOSYSTEM</div>
               <h1>Your intelligence,<br /><span>without boundaries.</span></h1>
@@ -138,6 +142,7 @@ function App() {
             <div className="status-panel"><div className="status-panel-title"><Activity size={16} /> Project status <span className="live-pill">LIVE</span></div><div className="status-line"><span>Plataforma base</span><strong className="status-complete">Iniciada</strong></div><div className="status-line"><span>Integrações IA</span><strong>Em preparação</strong></div><div className="status-line"><span>Próximo marco</span><strong>AI Chat</strong></div></div>
           </section>
 
+          </>}
           <footer className="footer"><span>© 2026 MENTALIST STUDIOS</span><span>CRAFTED FOR INTELLIGENCE <Sparkles size={12} /></span><a href="https://github.com/mentaliststudios/mentalist-ai-hub" target="_blank" rel="noreferrer"><Github size={13} /> Repository <ExternalLink size={11} /></a></footer>
         </div>
       </main>
