@@ -82,7 +82,7 @@ function App() {
         <nav className="main-nav module-nav">
           {modules.map((item) => {
             const Icon = item.icon
-            return <button key={item.id} className="nav-item" onClick={() => { if (item.id === 'voice' || item.id === 'image' || item.id === 'coding' || item.id === 'video' || item.id === 'automation') setActiveNav(item.id); else setSelected(item); setMobileOpen(false) }}>
+            return <button key={item.id} className="nav-item" onClick={() => { if (['chat', 'voice', 'image', 'coding', 'video', 'automation'].includes(item.id)) setActiveNav(item.id); else setSelected(item); setMobileOpen(false) }}>
               <Icon size={17} /><span>{item.name}</span><span className="nav-dot" />
             </button>
           })}
@@ -132,7 +132,7 @@ function App() {
           <section className="module-grid">
             {filtered.map((item) => {
               const Icon = item.icon
-              return <button className="module-card" key={item.id} onClick={() => { if (item.id === 'voice' || item.id === 'image') setActiveNav(item.id); else setSelected(item) }}>
+              return <button className="module-card" key={item.id} onClick={() => { if (['chat', 'voice', 'image', 'coding', 'video', 'automation'].includes(item.id)) setActiveNav(item.id); else setSelected(item) }}>
                 <div className="module-card-top"><div className={`module-icon ${item.accent}`}><Icon size={20} /></div><span className={`module-status ${item.status === 'Disponível em breve' ? 'soon' : ''}`}>{item.status}</span></div>
                 <div className="module-title-row"><h3>{item.name}</h3><ArrowUpRight size={17} className="card-arrow" /></div>
                 <p>{item.description}</p>
