@@ -43,14 +43,16 @@ Acceptance: a real model request works without exposing provider credentials in 
 Acceptance: usable coding workflow with explicit sandbox boundaries; no unrestricted server execution.
 
 ### Phase 4 — Voice Studio
-- [ ] Evaluate free hosted speech-to-text and text-to-speech paths.
-- [ ] Verify model licenses, hardware needs, and cloud quotas.
-- [ ] Implement only supported workflows.
+- [x] Select Whisper Large v3 Turbo for Portuguese speech-to-text.
+- [x] Implement protected upload/transcription endpoint and UI (2 MB file cap).
+- [ ] Deploy and verify a real transcription.
+- [ ] Evaluate TTS separately; do not enable a paid or unsuitable language model.
 Acceptance: at least one working speech workflow with clear limitations.
 
 ### Phase 5 — Image Studio
-- [ ] Evaluate free image inference options and model licenses.
-- [ ] Implement prompt/result workflow if the free quota is viable.
+- [x] Select FLUX.1 Schnell (Apache 2.0) with 4-step inference.
+- [x] Implement protected prompt/result workflow.
+- [ ] Deploy and verify real image generation.
 Acceptance: one working image workflow without mandatory paid infrastructure.
 
 ### Phase 6 — Video Studio
