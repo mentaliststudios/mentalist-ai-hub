@@ -42,11 +42,12 @@ export default {
     const url = new URL(request.url);
 
     if (url.pathname === "/api/health") {
-      return json({ ok: true, service: "mentalist-ai-hub", aiConfigured: Boolean(env.AI && env.HUB_ACCESS_KEY) });
+      return json({ ok: true, service: "mentalist-ai-hub", aiConfigured: Boolean(env.AI && env.HUB_ACCESS_KEY && env.HUB_ACCESS_KEY.length >= 32) });
     }
 
     if (url.pathname.startsWith("/api/")) {
       if (request.method !== "POST") return json({ error: "Método não permitido." }, 405);
+      if (!env.HUB_ACCESS_KEY || env.HUB_ACCESS_KEY.length < 32) return json({ error: "Configure HUB_ACCESS_KEY com pelo menos 32 caracteres no Cloudflare." }, 503);
       if (!isAuthorized(request, env, url)) return json({ error: "Acesso não autorizado. Confira a chave privada do hub." }, 401);
       if (!env.AI) return json({ error: "O binding Workers AI ainda não foi configurado." }, 503);
 
