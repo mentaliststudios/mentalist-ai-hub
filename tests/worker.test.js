@@ -52,6 +52,18 @@ test("chat endpoint returns a model response", async () => {
   assert.equal((await response.json()).response, "Olá! Tudo bem?");
 });
 
+test("chat endpoint parses the OpenAI-compatible GLM choices response", async () => {
+  const response = await worker.fetch(new Request("https://hub.test/api/chat", {
+    method: "POST",
+    headers: { ...auth, "content-type": "application/json" },
+    body: JSON.stringify({ messages: [{ role: "user", content: "Olá" }] }),
+  }), env(async () => ({
+    choices: [{ message: { role: "assistant", content: "Resposta no formato choices." } }],
+  })));
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).response, "Resposta no formato choices.");
+});
+
 test("image endpoint validates prompt and returns generated image data URI", async () => {
   const response = await worker.fetch(new Request("https://hub.test/api/image", {
     method: "POST",
