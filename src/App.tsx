@@ -9,6 +9,8 @@ import {
 
 import ChatView from './components/ChatView'
 import CodingLab from './components/CodingLab'
+import VideoStudio from './components/VideoStudio'
+import AutomationStudio from './components/AutomationStudio'
 import CodingLab from './components/CodingLab'
 import ImageStudio from './components/ImageStudio'
 import VoiceStudio from './components/VoiceStudio'
@@ -30,8 +32,8 @@ const modules: HubModule[] = [
   { id: 'coding', name: 'Coding Lab', category: 'Desenvolvimento', description: 'Gere, explique e revise código com um assistente de programação.', icon: Code2, status: 'Em configuração', accent: 'blue', detail: 'Assistente especializado integrado ao GLM-4.7-Flash. Não executa código nem altera repositórios.' },
   { id: 'voice', name: 'Voice Studio', category: 'Áudio', description: 'Transcreva gravações em português com reconhecimento de fala Whisper.', icon: AudioLines, status: 'Em configuração', accent: 'orange', detail: 'Transcrição implementada com Whisper Large v3 Turbo via Workers AI. Síntese de voz em português permanece desativada até existir uma opção gratuita adequada.' },
   { id: 'image', name: 'Image Studio', category: 'Imagem', description: 'Gere imagens a partir de descrições com o modelo FLUX.1 Schnell.', icon: Image, status: 'Em configuração', accent: 'pink', detail: 'Geração de imagens implementada com FLUX.1 Schnell em 4 etapas via Workers AI. A ativação depende da publicação do Worker.' },
-  { id: 'video', name: 'Video Studio', category: 'Vídeo', description: 'Explore geração de vídeo com modelos de código e pesos abertos.', icon: Film, status: 'Pesquisa', accent: 'cyan', detail: 'Pesquisa de Wan e LTX-Video; execução gratuita ainda precisa ser validada.' },
-  { id: 'automation', name: 'Automations', category: 'Produtividade', description: 'Conecte ferramentas e automatize tarefas repetitivas.', icon: Workflow, status: 'Pesquisa', accent: 'green', detail: 'Avaliação de plataformas open-source e opções de hospedagem.' },
+  { id: 'video', name: 'Video Studio', category: 'Vídeo', description: 'Crie roteiros, storyboards e prompts para geração de vídeo.', icon: Film, status: 'Pesquisa', accent: 'cyan', detail: 'Pré-produção e prompts implementados. O hub não renderiza vídeos: ainda não há uma opção de GPU hospedada, persistente e gratuita adequada.' },
+  { id: 'automation', name: 'Automations', category: 'Produtividade', description: 'Desenhe fluxos e exporte workflows JSON para n8n.', icon: Workflow, status: 'Em configuração', accent: 'green', detail: 'Construtor de workflows n8n implementado com exportação JSON. A execução exige uma instância n8n e credenciais configuradas por você.' },
 ]
 
 const navItems = [
@@ -81,7 +83,7 @@ function App() {
         <nav className="main-nav module-nav">
           {modules.map((item) => {
             const Icon = item.icon
-            return <button key={item.id} className="nav-item" onClick={() => { if (item.id === 'voice' || item.id === 'image' || item.id === 'coding') setActiveNav(item.id); else setSelected(item); setMobileOpen(false) }}>
+            return <button key={item.id} className="nav-item" onClick={() => { if (item.id === 'voice' || item.id === 'image' || item.id === 'coding' || item.id === 'video' || item.id === 'automation') setActiveNav(item.id); else setSelected(item); setMobileOpen(false) }}>
               <Icon size={17} /><span>{item.name}</span><span className="nav-dot" />
             </button>
           })}
@@ -99,7 +101,7 @@ function App() {
       <main className="main-area">
         <header className="topbar">
           <button className="icon-button mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Abrir menu"><Menu size={20} /></button>
-          <div className="breadcrumb"><span>Workspace</span><span className="crumb-slash">/</span><strong>{activeNav === 'overview' ? 'Visão geral' : activeNav === 'chat' ? 'AI Chat' : activeNav === 'voice' ? 'Voice Studio' : activeNav === 'image' ? 'Image Studio' : activeNav === 'coding' ? 'Coding Lab' : 'Todas as ferramentas'}</strong></div>
+          <div className="breadcrumb"><span>Workspace</span><span className="crumb-slash">/</span><strong>{activeNav === 'overview' ? 'Visão geral' : activeNav === 'chat' ? 'AI Chat' : activeNav === 'voice' ? 'Voice Studio' : activeNav === 'image' ? 'Image Studio' : activeNav === 'coding' ? 'Coding Lab' : activeNav === 'video' ? 'Video Studio' : activeNav === 'automation' ? 'Automations' : 'Todas as ferramentas'}</strong></div>
           <div className="topbar-actions">
             <div className="system-status"><span className="status-pulse" /> All systems operational</div>
             <button className="icon-button help-button" aria-label="Ajuda"><CircleHelp size={18} /></button>
@@ -108,7 +110,7 @@ function App() {
         </header>
 
         <div className="content-wrap">
-          {activeNav === 'chat' ? <ChatView /> : activeNav === 'voice' ? <VoiceStudio /> : activeNav === 'image' ? <ImageStudio /> : activeNav === 'coding' ? <CodingLab /> : <>
+          {activeNav === 'chat' ? <ChatView /> : activeNav === 'voice' ? <VoiceStudio /> : activeNav === 'image' ? <ImageStudio /> : activeNav === 'coding' ? <CodingLab /> : activeNav === 'video' ? <VideoStudio /> : activeNav === 'automation' ? <AutomationStudio /> : <>
           <section className="welcome-row">
             <div><div className="eyebrow"><span className="eyebrow-line" /> PERSONAL AI ECOSYSTEM</div>
               <h1>Your intelligence,<br /><span>without boundaries.</span></h1>
