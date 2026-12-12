@@ -127,3 +127,22 @@ test("automation planner uses n8n-specific system prompt", async () => {
   assert.equal(response.status, 200);
   assert.match(systemPrompt, /n8n/);
 });
+
+test("rejects a short configured access secret", async () => {
+  const shortEnv = { ...env(), HUB_ACCESS_KEY: "short" };
+  const response = await worker.fetch(new Request("https://hub.test/api/chat", {
+    method: "POST",
+    headers: { authorization: "Bearer short", "content-type": "application/json" },
+    body: JSON.stringify({ messages: [{ role: "user", content: "hello" }] }),
+  }), shortEnv);
+  assert.equal(response.status, 503);
+});
+
+test("rejects cross-origin API requests", async () => {
+  const response = await worker.fetch(new Request("https://hub.test/api/chat", {
+    method: "POST",
+    headers: { ...auth, origin: "https://attacker.test", "content-type": "application/json" },
+    body: JSON.stringify({ messages: [{ role: "user", content: "hello" }] }),
+  }), env());
+  assert.equal(response.status, 401);
+});
