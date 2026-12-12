@@ -3,7 +3,7 @@
 Last updated: 2026-12-12
 
 ## Current milestone
-Phases 2–7 — first usable AI workflows implemented; deployment and end-to-end verification pending.
+Deployment published; frontend build, typecheck and Worker tests passed in GitHub Actions. End-to-end runtime verification is the remaining deployment check.
 
 ## Repository
 - Repository: `mentaliststudios/mentalist-ai-hub`
@@ -15,38 +15,41 @@ Phases 2–7 — first usable AI workflows implemented; deployment and end-to-en
 | Area | State | Notes |
 |---|---|---|
 | Repository and governance | Complete | Private repo; project constraints documented |
-| React + TypeScript + Vite foundation | Implemented | Typecheck/build confirmation still pending |
+| React + TypeScript + Vite foundation | Complete | Latest GitHub Actions build and typecheck passed |
 | Dashboard shell | Implemented | Responsive navigation, catalog, search and settings |
 | AI Chat UI | Implemented | Dedicated view, session-only access key, conversation UI |
-| Coding Lab | Implemented | Specialized coding assistant; explicitly does not execute or edit repositories |
+| Coding Lab | Implemented | Specialized coding assistant; does not execute or edit repositories |
 | Video Studio | Implemented (pre-production only) | Storyboard, scene breakdown and model prompts; no video rendering |
 | Automations | Implemented (builder only) | Generates n8n workflow JSON with basic structural validation; no n8n runtime included |
-| AI Chat server endpoint | Implemented, untested | Cloudflare Worker, GLM-4.7-Flash (MIT), input limits and access-key check |
-| Voice Studio endpoint | Implemented, untested | Whisper Large v3 Turbo, max 2 MB audio, Portuguese transcription |
-| Voice local TTS | Implemented | Browser Speech Synthesis API; depends on installed Portuguese voice |
-| Image Studio endpoint | Implemented, untested | FLUX.1 Schnell, 4-step image generation |
-| Cloudflare deployment | Blocked on user setup | Git authorization and Worker secret required |
-| Full UI typecheck/build | Pending | Earlier dashboard/chat baseline passed; newer modules need fresh CI run |
+| Voice Studio — neural TTS | Implemented; end-to-end device test pending | Kokoro-82M via MediaPipe Tasks Audio, local inference, Brazilian Portuguese voices, WAV export |
+| Voice Studio — transcription | Implemented; deployed test pending | Whisper Large v3 Turbo, max 2 MB audio, Portuguese transcription |
+| Voice Studio — browser fallback | Implemented | Browser Speech Synthesis API; depends on installed Portuguese voice |
+| Image Studio endpoint | Implemented; deployed test pending | FLUX.1 Schnell, 4-step image generation |
+| Cloudflare deployment | Published by user | Deployment URL still needed to verify health and protected inference endpoints |
+| Full UI typecheck/build | Passed | GitHub Actions run #79, all steps successful |
 
 ## Current implementation
 - Dashboard modules are not falsely marked as connected.
-- Added AI Chat to the main navigation.
 - Added protected `POST /api/chat`, `/api/code`, `/api/video-plan`, `/api/automation-plan`, `/api/transcribe`, and `/api/image` Worker endpoints.
-- Chat uses `@cf/zai-org/glm-4.7-flash` (MIT model license); transcription uses Whisper Large v3 Turbo (MIT); image generation uses FLUX.1 Schnell (Apache 2.0).
+- Chat uses `@cf/zai-org/glm-4.7-flash`; transcription uses Whisper Large v3 Turbo; image generation uses FLUX.1 Schnell.
 - Added `/api/health` for deployment diagnostics.
 - Validates message roles, message count, message size, request size, method, and same-origin browser requests.
 - Requires `HUB_ACCESS_KEY` as a Cloudflare Worker secret with at least 32 characters; browser stores the key only in sessionStorage.
 - Uses Cloudflare Workers AI binding; no third-party API key is embedded.
-- Thirteen Worker API tests passed in a local Node 22 harness, covering health, access control, chat, coding, video planning, automation planning, transcription, image generation, and static asset fallback.
-- The model endpoints and deployment have not yet passed an end-to-end test.
-- Cloudflare documents 10,000 free Neurons/day. Chat, transcription and image generation share this limit; it is not unlimited inference.
+- Thirteen Worker API tests passed in the local Node 22 harness.
+- GitHub Actions CI run #79 passed: `npm install`, `npm run typecheck`, `npm run test`, and `npm run build`.
+- Added Kokoro-82M neural TTS using the official MediaPipe Tasks Audio browser API. It supports Brazilian Portuguese voices `pf_dora`, `pm_alex`, and `pm_santa`; generates 24 kHz audio and exports WAV.
+- Kokoro model bundle is about 295 MB and Apache 2.0. Model inference runs locally in the browser/device; first use requires internet to download model assets. It does not use Workers AI Neurons.
+- GPU execution uses WebGPU when available; CPU fallback is available but can be slower and use more memory.
+- Deployment and inference endpoints still require a real end-to-end check at the published URL.
+- Cloudflare Workers AI free allocation is shared across chat, transcription and image generation; it is not unlimited inference.
 
 ## Current blockers / user action
-- To publish and test AI Chat, the user must connect this GitHub repository to Cloudflare Workers Builds and set a private Worker secret named `HUB_ACCESS_KEY`. The AI binding is declared in `wrangler.toml`.
-- The user must choose a private passphrase and enter it directly as a Cloudflare Worker secret, then enter the same value in the app. Never send it in chat.
-- No paid plan or billing method should be enabled.
+- Need the deployed `workers.dev` URL to test `/api/health`, authorization and live endpoints. Do not send the secret `HUB_ACCESS_KEY`.
+- No paid plan, billing method, or prepaid credits should be enabled.
 
 ## Next actions
-1. Obtain a fresh full CI run for the latest frontend modules and fix any type/build errors.
-2. Complete responsive/accessibility review and final hardening.
-3. Stop for Cloudflare Git authorization and Worker secret setup; then verify deployed inference end-to-end.
+1. Verify the published Worker and static app using the exact deployment URL.
+2. Test Kokoro loading, pt-BR voices, synthesis and WAV download in supported browsers/devices.
+3. Test AI Chat, Whisper transcription and FLUX image generation against the deployed Worker.
+4. Complete responsive/accessibility review and final hardening.
