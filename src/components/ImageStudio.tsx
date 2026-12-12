@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Download, ImagePlus, KeyRound, LoaderCircle, Palette, ShieldCheck } from 'lucide-react'
 import './ImageStudio.css'
+import { saveLibraryItem } from '../lib/library'
 
 export default function ImageStudio() {
   const [accessKey, setAccessKey] = useState(() => sessionStorage.getItem('mental-hub-access-key') || '')
@@ -34,6 +35,7 @@ export default function ImageStudio() {
       const data = await response.json()
       if (!response.ok) throw new Error(data.error || 'Falha ao gerar imagem.')
       setImage(data.image)
+      await saveLibraryItem({ id: crypto.randomUUID(), kind: 'image', title: prompt.trim().slice(0, 64) || 'Imagem gerada', createdAt: Date.now(), updatedAt: Date.now(), payload: { dataUrl: data.image, prompt: prompt.trim() } })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Não foi possível conectar ao gerador.')
     } finally {
