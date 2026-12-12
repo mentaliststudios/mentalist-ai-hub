@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Bot, KeyRound, LoaderCircle, MessageSquare, Send, ShieldCheck, Trash2, UserRound, Wifi, WifiOff } from 'lucide-react'
 import './ChatView.css'
+import { saveLibraryItem } from '../lib/library'
 
 type ChatMessage = { role: 'user' | 'assistant'; content: string }
 
@@ -15,6 +16,7 @@ export default function ChatView() {
   const [accessKey, setAccessKey] = useState(() => sessionStorage.getItem('mental-hub-access-key') || '')
   const [draftKey, setDraftKey] = useState(accessKey)
   const [messages, setMessages] = useState<ChatMessage[]>([])
+  const [chatId, setChatId] = useState(() => crypto.randomUUID())
   const [prompt, setPrompt] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -57,7 +59,9 @@ export default function ChatView() {
       })
       const data = await response.json()
       if (!response.ok) throw new Error(data.error || 'Falha ao consultar o modelo.')
-      setMessages([...nextMessages, { role: 'assistant', content: data.response }])
+      const completed = [...nextMessages, { role: 'assistant' as const, content: data.response }]
+      setMessages(completed)
+      await saveLibraryItem({ id: chatId, kind: 'chat', title: nextMessages.find((m) => m.role === 'user')?.content.slice(0, 64) || 'Nova conversa', createdAt: Date.now(), updatedAt: Date.now(), payload: { messages: completed } })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Não foi possível conectar ao AI Chat.')
     } finally {
@@ -90,7 +94,7 @@ export default function ChatView() {
         <div className="chat-panel">
           <div className="chat-toolbar">
             <div><span className="chat-online-dot" /> Sessão privada <span className="chat-divider">/</span> Modelo gratuito sujeito à cota diária</div>
-            <button className="chat-clear" onClick={() => setMessages([])} disabled={!messages.length || busy}><Trash2 size={14} /> Limpar conversa</button>
+            <div className="chat-toolbar-actions"><button className="chat-clear" onClick={() => { setMessages([]); setChatId(crypto.randomUUID()) }} disabled={!messages.length || busy}><Trash2 size={14} /> Nova conversa</button></div>
           </div>
           <div className="chat-messages">
             {messages.length === 0 && (
@@ -114,7 +118,7 @@ export default function ChatView() {
             <textarea value={prompt} onChange={(event) => setPrompt(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); void sendMessage() } }} placeholder="Escreva sua mensagem… (Enter para enviar)" rows={2} maxLength={8000} />
             <button type="submit" disabled={!canSend} aria-label="Enviar mensagem">{busy ? <LoaderCircle size={18} className="spin" /> : <Send size={18} />}</button>
           </form>
-          <div className="chat-footnote"><ShieldCheck size={13} /> Mensagens não são salvas pelo hub. O processamento ocorre no Workers AI.</div>
+          <div className="chat-footnote"><ShieldCheck size={13} /> Conversas salvas localmente nesta biblioteca do navegador. O processamento ocorre no Workers AI.</div>
         </div>
       )}
       {accessKey && <button className="chat-disconnect" onClick={() => { sessionStorage.removeItem('mental-hub-access-key'); setAccessKey(''); setDraftKey(''); setMessages([]); setConfigured(null) }}>Desconectar chave desta sessão</button>}
