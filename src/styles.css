@@ -39,3 +39,19 @@ input,textarea,select{font-size:14px}
 @media(max-width:980px){.content-wrap{padding:28px 24px}.module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.topbar{height:64px;padding:0 16px}.content-wrap{padding:22px 16px}.welcome-row{min-height:190px}.welcome-row h1{font-size:39px}.welcome-orb{width:110px;margin:0;opacity:.65}.metrics-grid{gap:9px}.metric-card{padding:13px;min-height:112px}.metric-top{font-size:11px}.metric-value{font-size:27px}.metric-foot{font-size:9px}.section-heading{align-items:flex-start;flex-direction:column;gap:14px}.search-box{width:100%}.module-grid{grid-template-columns:1fr}.module-card{min-height:180px}.welcome-description{font-size:13px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+/* Consistent readable type and generation feedback across studios */
+.chat-heading p,.studio-heading p,.video-heading p{font-size:15px;line-height:1.7}
+.chat-message-body p,.video-answer,.voice-transcript-text{font-size:14px;line-height:1.8}
+.chat-toolbar,.chat-footnote,.chat-disclaimer,.chat-config-note{font-size:12px}
+.chat-loading,.image-result-empty,.video-empty,.voice-empty{animation:mental-pulse 1.8s ease-in-out infinite}
+.chat-loading{padding:13px 16px;border:1px solid #a993ff30;border-radius:12px;background:linear-gradient(100deg,#a993ff0b,#a993ff1c,#a993ff0b);background-size:200% 100%;animation:mental-shimmer 2s linear infinite}
+.image-result-empty>svg,.video-empty>svg,.voice-empty>svg{filter:drop-shadow(0 0 12px #a993ff55)}
+@keyframes mental-shimmer{to{background-position:-200% 0}}
+@keyframes mental-pulse{0%,100%{opacity:.72}50%{opacity:1}}
+.studio-panel-kicker,.video-panel-kicker{font-size:11px}
+.image-prompt-panel h2,.voice-neural-panel h2,.video-brief-panel h2{font-size:26px}
+.image-prompt-panel>p,.voice-neural-panel>p,.video-brief-panel p{font-size:14px;line-height:1.7}
+.image-prompt-panel label,.video-brief-panel label,.voice-neural-controls label span{font-size:13px}
+.image-prompt-panel textarea,.voice-neural-panel textarea,.video-brief-panel textarea{font-size:14px;line-height:1.7}
+@media(prefers-reduced-motion:reduce){.chat-loading,.image-result-empty,.video-empty,.voice-empty{animation:none}}
