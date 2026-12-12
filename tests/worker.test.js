@@ -84,3 +84,18 @@ test("worker serves frontend assets for non-API routes", async () => {
   const response = await worker.fetch(new Request("https://hub.test/"), env());
   assert.equal(await response.text(), "static asset");
 });
+
+test("coding endpoint uses the specialized programming system prompt", async () => {
+  let systemPrompt = "";
+  const response = await worker.fetch(new Request("https://hub.test/api/code", {
+    method: "POST",
+    headers: { ...auth, "content-type": "application/json" },
+    body: JSON.stringify({ messages: [{ role: "user", content: "Revise esta função" }] }),
+  }), env(async (_model, input) => {
+    systemPrompt = input.messages[0].content;
+    return { response: "Código revisado." };
+  }));
+  assert.equal(response.status, 200);
+  assert.match(systemPrompt, /Mentalist Coding Lab/);
+  assert.equal((await response.json()).response, "Código revisado.");
+});
