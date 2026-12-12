@@ -102,7 +102,7 @@ function App() {
           <button className="icon-button mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Abrir menu"><Menu size={20} /></button>
           <div className="breadcrumb"><span>Workspace</span><span className="crumb-slash">/</span><strong>{activeNav === 'overview' ? 'Visão geral' : activeNav === 'chat' ? 'AI Chat' : activeNav === 'voice' ? 'Voice Studio' : activeNav === 'image' ? 'Image Studio' : activeNav === 'coding' ? 'Coding Lab' : activeNav === 'video' ? 'Video Studio' : activeNav === 'automation' ? 'Automations' : 'Todas as ferramentas'}</strong></div>
           <div className="topbar-actions">
-            <div className="system-status"><span className="status-pulse" /> All systems operational</div>
+            <div className="system-status"><span className="status-pulse" /> Integrações pendentes</div>
             <button className="icon-button help-button" aria-label="Ajuda"><CircleHelp size={18} /></button>
             <button className="avatar-small" aria-label="Perfil">M</button>
           </div>
