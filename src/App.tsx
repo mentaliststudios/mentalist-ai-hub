@@ -13,6 +13,7 @@ import VideoStudio from './components/VideoStudio'
 import AutomationStudio from './components/AutomationStudio'
 import ImageStudio from './components/ImageStudio'
 import VoiceStudio from './components/VoiceStudio'
+import LibraryView from './components/LibraryView'
 
 type ModuleStatus = 'Disponível em breve' | 'Em configuração' | 'Em planejamento' | 'Pesquisa'
 type HubModule = {
@@ -38,6 +39,7 @@ const modules: HubModule[] = [
 const navItems = [
   { id: 'overview', label: 'Visão geral', icon: LayoutDashboard },
   { id: 'chat', label: 'AI Chat', icon: MessageSquare },
+  { id: 'library', label: 'Biblioteca', icon: Blocks },
   { id: 'all', label: 'Todas as ferramentas', icon: Blocks },
 ]
 
@@ -100,7 +102,7 @@ function App() {
       <main className="main-area">
         <header className="topbar">
           <button className="icon-button mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Abrir menu"><Menu size={20} /></button>
-          <div className="breadcrumb"><span>Workspace</span><span className="crumb-slash">/</span><strong>{activeNav === 'overview' ? 'Visão geral' : activeNav === 'chat' ? 'AI Chat' : activeNav === 'voice' ? 'Voice Studio' : activeNav === 'image' ? 'Image Studio' : activeNav === 'coding' ? 'Coding Lab' : activeNav === 'video' ? 'Video Studio' : activeNav === 'automation' ? 'Automations' : 'Todas as ferramentas'}</strong></div>
+          <div className="breadcrumb"><span>Workspace</span><span className="crumb-slash">/</span><strong>{activeNav === 'overview' ? 'Visão geral' : activeNav === 'chat' ? 'AI Chat' : activeNav === 'library' ? 'Biblioteca' : activeNav === 'voice' ? 'Voice Studio' : activeNav === 'image' ? 'Image Studio' : activeNav === 'coding' ? 'Coding Lab' : activeNav === 'video' ? 'Video Studio' : activeNav === 'automation' ? 'Automations' : 'Todas as ferramentas'}</strong></div>
           <div className="topbar-actions">
             <div className="system-status"><span className="status-pulse" /> Integrações pendentes</div>
             <button className="icon-button help-button" aria-label="Ajuda"><CircleHelp size={18} /></button>
@@ -109,7 +111,7 @@ function App() {
         </header>
 
         <div className="content-wrap">
-          {activeNav === 'chat' ? <ChatView /> : activeNav === 'voice' ? <VoiceStudio /> : activeNav === 'image' ? <ImageStudio /> : activeNav === 'coding' ? <CodingLab /> : activeNav === 'video' ? <VideoStudio /> : activeNav === 'automation' ? <AutomationStudio /> : <>
+          {activeNav === 'library' ? <LibraryView /> : activeNav === 'chat' ? <ChatView /> : activeNav === 'voice' ? <VoiceStudio /> : activeNav === 'image' ? <ImageStudio /> : activeNav === 'coding' ? <CodingLab /> : activeNav === 'video' ? <VideoStudio /> : activeNav === 'automation' ? <AutomationStudio /> : <>
           <section className="welcome-row">
             <div><div className="eyebrow"><span className="eyebrow-line" /> PERSONAL AI ECOSYSTEM</div>
               <h1>Your intelligence,<br /><span>without boundaries.</span></h1>
