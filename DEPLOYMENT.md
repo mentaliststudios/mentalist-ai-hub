@@ -42,3 +42,9 @@ Do not enable a paid plan, add a payment method, or create paid resources. Worke
 
 ## Operational note
 Workers Builds automatically builds and deploys pushes to the configured production branch. Cloudflare's dashboard is the only remaining external authorization step; no paid service should be used.
+
+## Module runtime boundaries
+- Chat, Coding Lab, Video pre-production, Automation planning, image generation and audio transcription share the same Workers AI daily free allocation.
+- Voice text-to-speech is local browser functionality and depends on an installed Portuguese voice.
+- Video rendering is not included; do not enable a paid GPU service.
+- Automations can export n8n JSON, but a separate n8n runtime and credentials are required to execute it.
