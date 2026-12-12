@@ -42,7 +42,7 @@ export default {
     const url = new URL(request.url);
 
     if (url.pathname === "/api/health") {
-      return json({ ok: true, service: "mentalist-ai-hub", aiConfigured: Boolean(env.AI && env.HUB_ACCESS_KEY && env.HUB_ACCESS_KEY.length >= 32) });
+      return json({ ok: true, service: "mentalist-ai-hub", aiConfigured: Boolean(env.AI), accessKeyConfigured: Boolean(env.HUB_ACCESS_KEY && env.HUB_ACCESS_KEY.length >= 32), authorized: isAuthorized(request, env, url) });
     }
 
     if (url.pathname.startsWith("/api/")) {
