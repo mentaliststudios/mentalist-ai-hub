@@ -1,4 +1,4 @@
-const CHAT_MODEL = "@cf/meta/llama-3.2-3b-instruct";
+const CHAT_MODEL = "@cf/zai-org/glm-4.7-flash";
 const WHISPER_MODEL = "@cf/openai/whisper-large-v3-turbo";
 const IMAGE_MODEL = "@cf/black-forest-labs/flux-1-schnell";
 const MAX_MESSAGES = 16;
