@@ -99,3 +99,31 @@ test("coding endpoint uses the specialized programming system prompt", async () 
   assert.match(systemPrompt, /Mentalist Coding Lab/);
   assert.equal((await response.json()).response, "Código revisado.");
 });
+
+test("video planner uses pre-production system prompt", async () => {
+  let systemPrompt = "";
+  const response = await worker.fetch(new Request("https://hub.test/api/video-plan", {
+    method: "POST",
+    headers: { ...auth, "content-type": "application/json" },
+    body: JSON.stringify({ messages: [{ role: "user", content: "Vídeo de um carro" }] }),
+  }), env(async (_model, input) => {
+    systemPrompt = input.messages[0].content;
+    return { response: "Storyboard de teste." };
+  }));
+  assert.equal(response.status, 200);
+  assert.match(systemPrompt, /pré-produção/);
+});
+
+test("automation planner uses n8n-specific system prompt", async () => {
+  let systemPrompt = "";
+  const response = await worker.fetch(new Request("https://hub.test/api/automation-plan", {
+    method: "POST",
+    headers: { ...auth, "content-type": "application/json" },
+    body: JSON.stringify({ messages: [{ role: "user", content: "Automatize um formulário" }] }),
+  }), env(async (_model, input) => {
+    systemPrompt = input.messages[0].content;
+    return { response: '{"nodes":[],"connections":{}}' };
+  }));
+  assert.equal(response.status, 200);
+  assert.match(systemPrompt, /n8n/);
+});
