@@ -13,7 +13,9 @@ const auth = { authorization: "Bearer test-private-key-0123456789-abcdefghijklmn
 test("health endpoint reports whether AI and access secret are configured", async () => {
   const response = await worker.fetch(new Request("https://hub.test/api/health"), env());
   assert.equal(response.status, 200);
-  assert.equal((await response.json()).aiConfigured, true);
+  const data = await response.json();
+  assert.equal(data.aiConfigured, true);
+  assert.equal(data.authorized, false);
 });
 
 test("chat endpoint rejects requests without the private access key", async () => {
@@ -145,4 +147,11 @@ test("rejects cross-origin API requests", async () => {
     body: JSON.stringify({ messages: [{ role: "user", content: "hello" }] }),
   }), env());
   assert.equal(response.status, 401);
+});
+
+test("health endpoint verifies the submitted access key", async () => {
+  const response = await worker.fetch(new Request("https://hub.test/api/health", { headers: auth }), env());
+  const data = await response.json();
+  assert.equal(data.authorized, true);
+  assert.equal(data.accessKeyConfigured, true);
 });
