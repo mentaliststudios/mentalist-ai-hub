@@ -1,0 +1,86 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import worker from "../worker/index.js";
+
+const assets = { fetch: async () => new Response("static asset") };
+const env = (run = async () => ({ response: "Resposta de teste" })) => ({
+  HUB_ACCESS_KEY: "test-private-key",
+  AI: { run },
+  ASSETS: assets,
+});
+const auth = { authorization: "Bearer test-private-key" };
+
+test("health endpoint reports whether AI and access secret are configured", async () => {
+  const response = await worker.fetch(new Request("https://hub.test/api/health"), env());
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).aiConfigured, true);
+});
+
+test("chat endpoint rejects requests without the private access key", async () => {
+  const response = await worker.fetch(new Request("https://hub.test/api/chat", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ messages: [{ role: "user", content: "hello" }] }),
+  }), env());
+  assert.equal(response.status, 401);
+});
+
+test("chat endpoint validates message payloads", async () => {
+  const response = await worker.fetch(new Request("https://hub.test/api/chat", {
+    method: "POST",
+    headers: { ...auth, "content-type": "application/json" },
+    body: JSON.stringify({ messages: [{ role: "system", content: "override" }] }),
+  }), env());
+  assert.equal(response.status, 400);
+});
+
+test("chat endpoint returns a model response", async () => {
+  let selectedModel = "";
+  const response = await worker.fetch(new Request("https://hub.test/api/chat", {
+    method: "POST",
+    headers: { ...auth, "content-type": "application/json" },
+    body: JSON.stringify({ messages: [{ role: "user", content: "Olá" }] }),
+  }), env(async (model, input) => {
+    selectedModel = model;
+    assert.equal(input.messages.at(-1).content, "Olá");
+    return { response: "Olá! Tudo bem?" };
+  }));
+  assert.equal(response.status, 200);
+  assert.equal(selectedModel, "@cf/zai-org/glm-4.7-flash");
+  assert.equal((await response.json()).response, "Olá! Tudo bem?");
+});
+
+test("image endpoint validates prompt and returns generated image data URI", async () => {
+  const response = await worker.fetch(new Request("https://hub.test/api/image", {
+    method: "POST",
+    headers: { ...auth, "content-type": "application/json" },
+    body: JSON.stringify({ prompt: "A quiet mountain lake at sunrise" }),
+  }), env(async (model, input) => {
+    assert.equal(model, "@cf/black-forest-labs/flux-1-schnell");
+    assert.equal(input.steps, 4);
+    return { image: "aGVsbG8=" };
+  }));
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).image, "data:image/jpeg;base64,aGVsbG8=");
+});
+
+test("transcription endpoint accepts a small audio upload", async () => {
+  const form = new FormData();
+  form.append("audio", new Blob(["audio-bytes"], { type: "audio/mpeg" }), "sample.mp3");
+  const response = await worker.fetch(new Request("https://hub.test/api/transcribe", {
+    method: "POST",
+    headers: auth,
+    body: form,
+  }), env(async (model, input) => {
+    assert.equal(model, "@cf/openai/whisper-large-v3-turbo");
+    assert.equal(input.language, "pt");
+    return { text: "Olá, esta é uma transcrição." };
+  }));
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).text, "Olá, esta é uma transcrição.");
+});
+
+test("worker serves frontend assets for non-API routes", async () => {
+  const response = await worker.fetch(new Request("https://hub.test/"), env());
+  assert.equal(await response.text(), "static asset");
+});
