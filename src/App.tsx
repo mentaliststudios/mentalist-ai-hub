@@ -8,8 +8,10 @@ import {
 } from 'lucide-react'
 
 import ChatView from './components/ChatView'
+import ImageStudio from './components/ImageStudio'
+import VoiceStudio from './components/VoiceStudio'
 
-type ModuleStatus = 'Disponível em breve' | 'Em planejamento' | 'Pesquisa'
+type ModuleStatus = 'Disponível em breve' | 'Em configuração' | 'Em planejamento' | 'Pesquisa'
 type HubModule = {
   id: string
   name: string
@@ -22,10 +24,10 @@ type HubModule = {
 }
 
 const modules: HubModule[] = [
-  { id: 'chat', name: 'AI Chat', category: 'Conversação', description: 'Converse com modelos de IA e compare respostas em um só lugar.', icon: MessageSquare, status: 'Disponível em breve', accent: 'violet', detail: 'Integração planejada com modelos gratuitos via provedores compatíveis.' },
+  { id: 'chat', name: 'AI Chat', category: 'Conversação', description: 'Converse com modelos de IA e compare respostas em um só lugar.', icon: MessageSquare, status: 'Em configuração', accent: 'violet', detail: 'Interface e endpoint protegidos implementados com Cloudflare Workers AI. A ativação depende da publicação do Worker.' },
   { id: 'coding', name: 'Coding Lab', category: 'Desenvolvimento', description: 'Agentes e assistentes open-source para trabalhar com código.', icon: Code2, status: 'Em planejamento', accent: 'blue', detail: 'Avaliação de OpenHands, Aider e ambientes seguros de execução.' },
-  { id: 'voice', name: 'Voice Studio', category: 'Áudio', description: 'Geração de voz, transcrição e ferramentas de áudio inteligente.', icon: AudioLines, status: 'Em planejamento', accent: 'orange', detail: 'Avaliação de Kokoro TTS e Whisper STT.' },
-  { id: 'image', name: 'Image Studio', category: 'Imagem', description: 'Geração e edição de imagens com modelos abertos.', icon: Image, status: 'Pesquisa', accent: 'pink', detail: 'Pesquisa de ComfyUI, Stable Diffusion e inferência em nuvem.' },
+  { id: 'voice', name: 'Voice Studio', category: 'Áudio', description: 'Transcreva gravações em português com reconhecimento de fala Whisper.', icon: AudioLines, status: 'Em configuração', accent: 'orange', detail: 'Transcrição implementada com Whisper Large v3 Turbo via Workers AI. Síntese de voz em português permanece desativada até existir uma opção gratuita adequada.' },
+  { id: 'image', name: 'Image Studio', category: 'Imagem', description: 'Gere imagens a partir de descrições com o modelo FLUX.1 Schnell.', icon: Image, status: 'Em configuração', accent: 'pink', detail: 'Geração de imagens implementada com FLUX.1 Schnell em 4 etapas via Workers AI. A ativação depende da publicação do Worker.' },
   { id: 'video', name: 'Video Studio', category: 'Vídeo', description: 'Explore geração de vídeo com modelos de código e pesos abertos.', icon: Film, status: 'Pesquisa', accent: 'cyan', detail: 'Pesquisa de Wan e LTX-Video; execução gratuita ainda precisa ser validada.' },
   { id: 'automation', name: 'Automations', category: 'Produtividade', description: 'Conecte ferramentas e automatize tarefas repetitivas.', icon: Workflow, status: 'Pesquisa', accent: 'green', detail: 'Avaliação de plataformas open-source e opções de hospedagem.' },
 ]
@@ -77,7 +79,7 @@ function App() {
         <nav className="main-nav module-nav">
           {modules.map((item) => {
             const Icon = item.icon
-            return <button key={item.id} className="nav-item" onClick={() => { setSelected(item); setMobileOpen(false) }}>
+            return <button key={item.id} className="nav-item" onClick={() => { if (item.id === 'voice' || item.id === 'image') setActiveNav(item.id); else setSelected(item); setMobileOpen(false) }}>
               <Icon size={17} /><span>{item.name}</span><span className="nav-dot" />
             </button>
           })}
@@ -95,7 +97,7 @@ function App() {
       <main className="main-area">
         <header className="topbar">
           <button className="icon-button mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Abrir menu"><Menu size={20} /></button>
-          <div className="breadcrumb"><span>Workspace</span><span className="crumb-slash">/</span><strong>{activeNav === 'overview' ? 'Visão geral' : activeNav === 'chat' ? 'AI Chat' : 'Todas as ferramentas'}</strong></div>
+          <div className="breadcrumb"><span>Workspace</span><span className="crumb-slash">/</span><strong>{activeNav === 'overview' ? 'Visão geral' : activeNav === 'chat' ? 'AI Chat' : activeNav === 'voice' ? 'Voice Studio' : activeNav === 'image' ? 'Image Studio' : 'Todas as ferramentas'}</strong></div>
           <div className="topbar-actions">
             <div className="system-status"><span className="status-pulse" /> All systems operational</div>
             <button className="icon-button help-button" aria-label="Ajuda"><CircleHelp size={18} /></button>
@@ -104,7 +106,7 @@ function App() {
         </header>
 
         <div className="content-wrap">
-          {activeNav === 'chat' ? <ChatView /> : <>
+          {activeNav === 'chat' ? <ChatView /> : activeNav === 'voice' ? <VoiceStudio /> : activeNav === 'image' ? <ImageStudio /> : <>
           <section className="welcome-row">
             <div><div className="eyebrow"><span className="eyebrow-line" /> PERSONAL AI ECOSYSTEM</div>
               <h1>Your intelligence,<br /><span>without boundaries.</span></h1>
@@ -127,7 +129,7 @@ function App() {
           <section className="module-grid">
             {filtered.map((item) => {
               const Icon = item.icon
-              return <button className="module-card" key={item.id} onClick={() => setSelected(item)}>
+              return <button className="module-card" key={item.id} onClick={() => { if (item.id === 'voice' || item.id === 'image') setActiveNav(item.id); else setSelected(item) }}>
                 <div className="module-card-top"><div className={`module-icon ${item.accent}`}><Icon size={20} /></div><span className={`module-status ${item.status === 'Disponível em breve' ? 'soon' : ''}`}>{item.status}</span></div>
                 <div className="module-title-row"><h3>{item.name}</h3><ArrowUpRight size={17} className="card-arrow" /></div>
                 <p>{item.description}</p>
