@@ -40,6 +40,10 @@ Phase 2 — AI Chat implementation; foundation and dashboard shell are in place.
 - The model endpoints and deployment have not yet passed an end-to-end test.
 - Cloudflare documents 10,000 free Neurons/day. Chat, transcription and image generation share this limit; it is not unlimited inference.
 
+## CI verification
+- Latest CI run on the earlier dashboard/chat baseline passed typecheck and production build.
+- This branch is used to execute the expanded test suite against the current Voice and Image implementations before merging.
+
 ## Current blockers / user action
 - To publish and test AI Chat, the user must connect this GitHub repository to Cloudflare Workers Builds and set a private Worker secret named `HUB_ACCESS_KEY`. The AI binding is declared in `wrangler.toml`.
 - The user must choose a private passphrase and enter it directly as a Cloudflare Worker secret, then enter the same value in the app. Never send it in chat.
