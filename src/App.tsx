@@ -3,7 +3,7 @@ import {
   Activity, ArrowUpRight, AudioLines, Blocks, Check,
   ChevronDown, CircleHelp, Cpu, ExternalLink, Film, Github, Image,
   LayoutDashboard, Menu, MessageSquare, MoreHorizontal, Search, Settings2,
-  ShieldCheck, Sparkles, Workflow, X, Zap, Code2, type LucideIcon,
+  ShieldCheck, Sparkles, Workflow, X, Zap, Code2,
 } from 'lucide-react'
 
 type ModuleStatus = 'Disponível em breve' | 'Em planejamento' | 'Pesquisa'
