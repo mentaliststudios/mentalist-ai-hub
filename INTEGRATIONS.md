@@ -18,7 +18,7 @@ Only integrations that have been researched and tested may be marked as active.
 | Video | GLM video pre-production planner | Implemented; no rendering | Produces storyboard and prompts only |
 | Video | Wan | Research only | GPU/runtime feasibility, model license; no free persistent GPU confirmed |
 | Video | LTX-Video | Research only | GPU/runtime feasibility, model license; no free persistent GPU confirmed |
-| Automations | n8n JSON builder | Implemented; no runtime | Generate/importable JSON; execution requires an n8n instance |
+| Automations | n8n JSON builder | Implemented; no runtime | Generate JSON with basic structure checks; review import compatibility and run in an n8n instance |
 | Automations | Cloudflare Workers + Cron | Candidate | Cron behavior, free limits, state persistence, secure triggers |
 | Automations | n8n | Candidate | Always-on hosting requirements and free hosting feasibility |
 
