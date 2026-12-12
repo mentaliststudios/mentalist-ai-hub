@@ -37,16 +37,16 @@ Acceptance: dashboard loads, navigation works, layout adapts to mobile and deskt
 Acceptance: a real model request works without exposing provider credentials in browser code.
 
 ### Phase 3 — Coding Lab
-- [ ] Evaluate open-source coding assistants and runtime constraints.
-- [ ] Decide safe execution architecture.
-- [ ] Integrate only viable free paths.
+- [x] Add a specialized coding assistant using the shared Workers AI model.
+- [x] Explicitly prohibit claims of execution or repository modification.
+- [ ] Evaluate sandboxed code execution only if a genuinely free and safe runtime is available.
 Acceptance: usable coding workflow with explicit sandbox boundaries; no unrestricted server execution.
 
 ### Phase 4 — Voice Studio
 - [x] Select Whisper Large v3 Turbo for Portuguese speech-to-text.
 - [x] Implement protected upload/transcription endpoint and UI (2 MB file cap).
-- [ ] Deploy and verify a real transcription.
-- [ ] Evaluate TTS separately; do not enable a paid or unsuitable language model.
+- [x] Add browser-native text-to-speech using installed device voices.
+- [ ] Deploy and verify a real transcription; verify a pt-BR browser voice.
 Acceptance: at least one working speech workflow with clear limitations.
 
 ### Phase 5 — Image Studio
@@ -56,15 +56,15 @@ Acceptance: at least one working speech workflow with clear limitations.
 Acceptance: one working image workflow without mandatory paid infrastructure.
 
 ### Phase 6 — Video Studio
-- [ ] Evaluate Wan and LTX-Video.
-- [ ] Verify hardware, runtime, model license, and free hosting feasibility.
-- [ ] Implement only viable options.
+- [x] Implement storyboard, scene planning and video prompt generation.
+- [ ] Continue evaluating Wan/LTX-Video and free GPU hosting.
+- [ ] Only enable rendering if a persistent free runtime is verified; otherwise keep the honest pre-production-only mode.
 Acceptance: a documented, functioning workflow or an honest unavailable status if free hosting is not viable.
 
 ### Phase 7 — Automations
-- [ ] Evaluate open-source automation platforms.
-- [ ] Verify always-on hosting requirements and quotas.
-- [ ] Integrate suitable workflows.
+- [x] Implement an AI-assisted n8n workflow JSON builder and export validation.
+- [ ] Select and configure a free always-on n8n runtime, if one can be verified.
+- [ ] Test an imported workflow end-to-end before claiming execution support.
 Acceptance: at least one usable automation path, without hidden paid dependencies.
 
 ### Phase 8 — Integration and hardening
