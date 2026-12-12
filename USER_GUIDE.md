@@ -1,11 +1,11 @@
 # MENTALIST AI HUB — User Guide
 
 ## First activation
-1. Deploy the repository through Cloudflare Workers Builds using the steps in [DEPLOYMENT.md](./DEPLOYMENT.md).
-2. In the Cloudflare Worker settings, create a secret named `HUB_ACCESS_KEY` with a unique value of at least 32 characters.
+1. Open the published `workers.dev` address.
+2. For cloud modules, create/use the Worker secret `HUB_ACCESS_KEY` with a unique value of at least 32 characters.
 3. Never send that secret in ChatGPT, commit it, or expose it in a frontend build variable.
-4. Open the deployed `workers.dev` address, choose any module and enter the same key. The browser keeps it in sessionStorage for the current tab session.
-5. If you rotate the Cloudflare secret, enter the new value in the app.
+4. Enter the same key in the app. The browser keeps it in sessionStorage for the current tab session.
+5. Kokoro neural TTS does not require this key.
 
 ## Modules
 
@@ -19,11 +19,23 @@
 - It does not run code, execute terminal commands, write to GitHub, or modify local files.
 - Review generated code before using it.
 
-### Voice Studio
+### Voice Studio — neural text-to-speech
+1. Open Voice Studio and enter or paste a narration script (up to 5,000 characters).
+2. Choose one of the Brazilian Portuguese voices: Dora (feminine), Alex (masculine), or Santa (masculine).
+3. On first use, select **Carregar modelo**. The browser downloads the Kokoro model bundle (approximately 295 MB) from Hugging Face. Keep the page open while it loads.
+4. Select **Gerar narração**. When generation finishes, listen in the audio player or choose **Baixar WAV**.
+- The Kokoro-82M model runs locally on the device. The text is not sent to the Cloudflare Worker or a hosted TTS service.
+- The browser uses WebGPU when available; otherwise it selects the CPU model. CPU mode can be slower and require more memory.
+- The first model download requires internet. This is local neural synthesis, not the browser's installed system voice.
+- Model bundle license: Apache 2.0. No hosted TTS API key or Workers AI quota is required.
+
+### Voice Studio — transcription
 - Speech-to-text uses Whisper Large v3 Turbo with Portuguese language hint.
 - Upload limit: 2 MB per audio file.
-- Text-to-speech uses the browser's built-in Speech Synthesis API and voices installed on the device. Portuguese voice availability depends on the browser/OS.
-- Audio and text are not stored by the hub.
+- Requires the Worker access key and uses Cloudflare Workers AI quota.
+
+### Voice Studio — browser fallback
+- The built-in Speech Synthesis option uses voices installed on the device. Portuguese voice availability depends on the browser/OS.
 
 ### Image Studio
 - Text-to-image uses FLUX.1 Schnell at four inference steps.
@@ -40,12 +52,14 @@
 - Import the JSON into an n8n instance you control, then configure credentials and review every node before activation.
 
 ## Free quota
-Cloudflare Workers AI currently provides 10,000 Neurons/day at no charge on the Free Workers plan. Chat, coding, video planning, automation planning, transcription and image generation share this daily allocation. The allocation resets at 00:00 UTC. If the quota is exhausted, inference requests can fail until reset.
+Cloudflare Workers AI provides a limited daily free allocation on the Free Workers plan. Chat, coding, video planning, automation planning, transcription and image generation share that allocation. If the quota is exhausted, cloud inference requests can fail until reset.
+Kokoro neural TTS runs locally and does not consume Workers AI Neurons.
 
 Never upgrade to Workers Paid, add a billing method, or enable prepaid credits for this project without explicit approval. If Cloudflare indicates that billing is required, stop.
 
 ## Privacy and safe use
-- Requests to AI modules are processed by Cloudflare Workers AI.
+- Requests to cloud AI modules are processed by Cloudflare Workers AI.
+- Kokoro synthesis runs locally; MediaPipe's runtime may send usage/performance metrics, but the text/audio payload is processed on-device.
 - The hub does not save conversations, audio files, generated images, or n8n workflows in a database.
 - The access phrase is stored only in sessionStorage and is sent to the Worker in an Authorization header.
 - Do not submit passwords, private keys, personal financial data, or other highly sensitive information.
