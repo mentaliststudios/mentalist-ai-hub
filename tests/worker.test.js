@@ -4,11 +4,11 @@ import worker from "../worker/index.js";
 
 const assets = { fetch: async () => new Response("static asset") };
 const env = (run = async () => ({ response: "Resposta de teste" })) => ({
-  HUB_ACCESS_KEY: "test-private-key",
+  HUB_ACCESS_KEY: "test-private-key-0123456789-abcdefghijklmnop",
   AI: { run },
   ASSETS: assets,
 });
-const auth = { authorization: "Bearer test-private-key" };
+const auth = { authorization: "Bearer test-private-key-0123456789-abcdefghijklmnop" };
 
 test("health endpoint reports whether AI and access secret are configured", async () => {
   const response = await worker.fetch(new Request("https://hub.test/api/health"), env());
