@@ -95,7 +95,7 @@ export default function AutomationStudio() {
             <label htmlFor="automation-constraints">Regras e restrições</label>
             <textarea id="automation-constraints" value={constraints} onChange={(event) => setConstraints(event.target.value)} maxLength={1000} rows={3} />
             <button className="primary-button automation-submit" type="submit" disabled={!goal.trim() || busy}>{busy ? <><LoaderCircle className="spin" size={16} /> Montando workflow…</> : <><Bot size={16} /> Gerar workflow n8n</>}</button>
-            <p className="automation-limit-note">O hub cria e exporta o JSON. A execução exige uma instância n8n sua e a configuração manual das credenciais nos nós correspondentes.</p>
+            <p className="automation-limit-note">O hub exporta JSON com validação estrutural básica, não valida o schema completo do n8n. Revise nós e conexões antes de importar; a execução exige sua própria instância n8n.</p>
           </form>
           <div className="automation-output-panel">
             <div className="automation-output-header"><div><span className="automation-panel-kicker">N8N WORKFLOW JSON</span><h3>Seu workflow</h3></div><div><button onClick={copyAnswer} disabled={!answer}><Clipboard size={14} /> {copied ? 'Copiado' : 'Copiar'}</button><button onClick={downloadWorkflow} disabled={!workflowJson}><ArrowDownToLine size={14} /> Exportar</button></div></div>
