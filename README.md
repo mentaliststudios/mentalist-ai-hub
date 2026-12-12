@@ -39,3 +39,5 @@ See [PROGRESS.md](./PROGRESS.md) and [PROJECT_PLAN.md](./PROJECT_PLAN.md).
 - [Decisions](./DECISIONS.md)
 - [Integrations](./INTEGRATIONS.md)
 - [Deployment](./DEPLOYMENT.md)
+- [User guide](./USER_GUIDE.md)
+- [Security notes](./SECURITY.md)
