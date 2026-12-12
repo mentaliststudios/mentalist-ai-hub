@@ -23,7 +23,9 @@ A private, modular dashboard for discovering and using free and open-source AI t
 ## Modules
 | Module | Current implementation |
 |---|---|
-| AI Chat | Implemented against a protected Workers AI endpoint; deployment and real inference test pending |
+| AI Chat | Implemented against a protected Workers AI endpoint (GLM-4.7-Flash, MIT); deployment and real inference test pending |
+| Voice Studio | Whisper speech-to-text implemented; deployment and real transcription test pending |
+| Image Studio | FLUX.1 Schnell image generation implemented; deployment and real generation test pending |
 | Coding Lab | Planned; safe remote execution not yet selected |
 | Voice Studio | Research pending |
 | Image Studio | Research pending |
