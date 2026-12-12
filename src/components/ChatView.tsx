@@ -1,4 +1,5 @@
-import { FormEvent, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
+import type { FormEvent } from 'react'
 import { Bot, KeyRound, LoaderCircle, MessageSquare, Send, ShieldCheck, Trash2, UserRound, Wifi, WifiOff } from 'lucide-react'
 import './ChatView.css'
 
