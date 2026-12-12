@@ -32,7 +32,7 @@ Only integrations that have been researched and tested may be marked as active.
 - Video Studio only prepares prompts/storyboards. No free always-on GPU rendering service has been validated.
 - Automations generates n8n JSON only; it does not run or host n8n.
 - GLM-4.7-Flash pricing is 5,500 Neurons per million input tokens and 36,400 per million output tokens.
-- Model prices are converted into Neurons. The free 10,000-Neuron daily allocation is shared by chat, voice, and image generation.
+- Model prices are converted into Neurons. The free 10,000-Neuron daily allocation is shared by chat, coding, video planning, automation planning, transcription, and image generation.
 - Some newer models require a paid billing method. Never select those for this free-first project.
 - No model is considered live until deployed and end-to-end tested.
 - Model licenses and hosted service terms are separate from the Worker code license.
