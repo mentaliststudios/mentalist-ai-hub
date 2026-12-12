@@ -5,6 +5,75 @@ import { saveLibraryItem } from '../lib/library'
 
 const KOKORO_MODEL_BASE = 'https://huggingface.co/litert-community/Kokoro-82M/resolve/main/'
 
+const MODEL_DB = 'mentalist-kokoro-cache'
+const MODEL_STORE = 'models'
+
+function openModelCache(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(MODEL_DB, 1)
+    request.onupgradeneeded = () => request.result.createObjectStore(MODEL_STORE)
+    request.onsuccess = () => resolve(request.result)
+    request.onerror = () => reject(request.error || new Error('Não foi possível abrir o cache local.'))
+  })
+}
+
+async function readCachedModel(name: string): Promise<ArrayBuffer | null> {
+  const db = await openModelCache()
+  return new Promise((resolve, reject) => {
+    const request = db.transaction(MODEL_STORE, 'readonly').objectStore(MODEL_STORE).get(name)
+    request.onsuccess = () => { db.close(); resolve(request.result instanceof ArrayBuffer ? request.result : null) }
+    request.onerror = () => { db.close(); reject(request.error) }
+  })
+}
+
+async function cacheModel(name: string, bytes: ArrayBuffer): Promise<void> {
+  const db = await openModelCache()
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(MODEL_STORE, 'readwrite')
+    transaction.objectStore(MODEL_STORE).put(bytes, name)
+    transaction.oncomplete = () => { db.close(); resolve() }
+    transaction.onerror = () => { db.close(); reject(transaction.error) }
+    transaction.onabort = () => { db.close(); reject(transaction.error || new Error('O armazenamento local recusou o modelo.')) }
+  })
+}
+
+async function downloadModel(name: string, onProgress: (value: number) => void): Promise<Uint8Array> {
+  const cached = await readCachedModel(name).catch(() => null)
+  if (cached) { onProgress(100); return new Uint8Array(cached) }
+  let lastError: unknown
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    try {
+      const response = await fetch(KOKORO_MODEL_BASE + name, { mode: 'cors', cache: 'no-cache' })
+      if (!response.ok) throw new Error(`O servidor do modelo respondeu HTTP ${response.status}.`)
+      if (!response.body) throw new Error('Este navegador não permite acompanhar o download do modelo.')
+      const total = Number(response.headers.get('content-length')) || 0
+      const reader = response.body.getReader()
+      const chunks: Uint8Array[] = []
+      let received = 0
+      while (true) {
+        const { done, value } = await reader.read()
+        if (done) break
+        if (value) {
+          chunks.push(value)
+          received += value.length
+          onProgress(total > 0 ? Math.min(99, Math.round(received / total * 100)) : 0)
+        }
+      }
+      if (received < 100_000_000) throw new Error('O download terminou antes de receber o modelo completo. Tente novamente em uma conexão estável.')
+      const bytes = new Uint8Array(received)
+      let offset = 0
+      for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.length }
+      try { await cacheModel(name, bytes.buffer.slice(0)) } catch { /* O modelo ainda pode ser usado nesta sessão. */ }
+      onProgress(100)
+      return bytes
+    } catch (error) {
+      lastError = error
+      if (attempt < 2) await new Promise((resolve) => window.setTimeout(resolve, 900))
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error('Não foi possível baixar o modelo Kokoro.')
+}
+
 function encodeWav(samples: Float32Array, sampleRate: number) {
   const buffer = new ArrayBuffer(44 + samples.length * 2)
   const view = new DataView(buffer)
@@ -47,6 +116,8 @@ export default function VoiceStudio() {
   const [neuralAudioUrl, setNeuralAudioUrl] = useState('')
   const [neuralAudioName, setNeuralAudioName] = useState('')
   const [runtimeMode, setRuntimeMode] = useState<'GPU' | 'CPU' | ''>('')
+  const [downloadProgress, setDownloadProgress] = useState(0)
+  const [downloadStage, setDownloadStage] = useState('')
   const neuralEngine = useRef<any>(null)
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([])
   const [voiceURI, setVoiceURI] = useState('')
@@ -80,29 +151,56 @@ export default function VoiceStudio() {
     if (neuralEngine.current || neuralStatus === 'loading') return
     setNeuralStatus('loading')
     setError('')
+    setDownloadProgress(0)
+    setDownloadStage('Verificando armazenamento local…')
+    let engine: any = null
     try {
-      const gpu = (navigator as Navigator & { gpu?: { requestAdapter: () => Promise<unknown> } }).gpu
-      const adapter = gpu ? await gpu.requestAdapter() : null
-      const useGpu = Boolean(adapter)
-      const modelFile = useGpu ? 'kokoro_int8_gpu_fp16.litertlm' : 'kokoro_int8_fp16.litertlm'
       const { FilesetResolver, TextToSpeech } = await import('@mediapipe/tasks-audio')
+      setDownloadStage('Preparando o mecanismo de áudio…')
       const wasm = await FilesetResolver.forAudioTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-audio@1.4.0/wasm')
-      const engine = await TextToSpeech.createFromOptions(wasm, {
-        baseOptions: {
-          modelAssetPath: KOKORO_MODEL_BASE + modelFile,
-          delegate: useGpu ? 'GPU' : 'CPU',
-        },
-        defaultVoiceId: 'pf_dora',
-        speakingRate: 1,
-      })
+      const gpu = (navigator as Navigator & { gpu?: { requestAdapter: () => Promise<unknown> } }).gpu
+      const adapter = gpu ? await gpu.requestAdapter().catch(() => null) : null
+      let useGpu = Boolean(adapter)
+      let modelFile = useGpu ? 'kokoro_int8_gpu_fp16.litertlm' : 'kokoro_int8_fp16.litertlm'
+      setDownloadStage('Baixando modelo Kokoro (aprox. 295 MB)…')
+      let modelBytes = await downloadModel(modelFile, setDownloadProgress)
+      setDownloadStage('Inicializando Kokoro…')
+      try {
+        engine = await TextToSpeech.createFromOptions(wasm, {
+          baseOptions: { modelAssetBuffer: modelBytes, delegate: useGpu ? 'GPU' : 'CPU' },
+          defaultVoiceId: 'pf_dora',
+          speakingRate: 1,
+        })
+      } catch (gpuOrInitError) {
+        if (!useGpu) throw gpuOrInitError
+        engine?.close?.()
+        engine = null
+        useGpu = false
+        modelFile = 'kokoro_int8_fp16.litertlm'
+        setDownloadProgress(0)
+        setDownloadStage('A aceleração gráfica não iniciou. Preparando alternativa CPU…')
+        modelBytes = await downloadModel(modelFile, setDownloadProgress)
+        setDownloadStage('Inicializando Kokoro em CPU…')
+        engine = await TextToSpeech.createFromOptions(wasm, {
+          baseOptions: { modelAssetBuffer: modelBytes, delegate: 'CPU' },
+          defaultVoiceId: 'pf_dora',
+          speakingRate: 1,
+        })
+      }
       neuralEngine.current = engine
       setRuntimeMode(useGpu ? 'GPU' : 'CPU')
       setNeuralStatus('ready')
+      setDownloadStage('')
     } catch (err) {
+      engine?.close?.()
       neuralEngine.current?.close?.()
       neuralEngine.current = null
       setNeuralStatus('idle')
-      setError(err instanceof Error ? err.message : 'Não foi possível carregar o modelo Kokoro. Verifique a conexão e tente novamente.')
+      const message = err instanceof Error ? err.message : ''
+      setError(message.includes('Failed to fetch') || message.includes('NetworkError')
+        ? 'A conexão foi interrompida durante o download. Verifique a internet e tente novamente; o modelo baixado anteriormente ficará salvo quando o navegador permitir.'
+        : message || 'Não foi possível carregar o Kokoro. Verifique a conexão, o espaço livre e tente novamente.')
+      setDownloadStage('')
     }
   }
 
@@ -203,7 +301,7 @@ export default function VoiceStudio() {
         </div>
         <div className="voice-neural-status">
           {neuralStatus === 'idle' && 'Primeiro uso: baixa o modelo de aproximadamente 295 MB. Depois, a síntese acontece localmente.'}
-          {neuralStatus === 'loading' && 'Preparando o mecanismo neural e carregando o modelo. Não feche esta página.'}
+          {neuralStatus === 'loading' && <>{downloadStage || 'Preparando o modelo…'} {downloadProgress > 0 && <strong>{downloadProgress}%</strong>}<div className="voice-model-progress"><span style={{ width: `${downloadProgress}%` }} /></div><small>O download pode levar alguns minutos. Depois, o modelo fica salvo neste navegador.</small></>}
           {neuralStatus === 'ready' && `Modelo pronto · execução ${runtimeMode === 'GPU' ? 'acelerada por GPU' : 'em CPU (pode ser mais lenta)'} · áudio em WAV 24 kHz.`}
           {neuralStatus === 'generating' && 'Sintetizando sua narração. Textos longos podem levar mais tempo.'}
         </div>
