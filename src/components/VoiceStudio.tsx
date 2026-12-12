@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AudioLines, Clipboard, FileAudio, KeyRound, LoaderCircle, ShieldCheck, UploadCloud } from 'lucide-react'
 import './VoiceStudio.css'
 
@@ -10,6 +10,45 @@ export default function VoiceStudio() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [copied, setCopied] = useState(false)
+  const [ttsText, setTtsText] = useState('')
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([])
+  const [voiceURI, setVoiceURI] = useState('')
+  const [speaking, setSpeaking] = useState(false)
+  const speechSupported = typeof window !== 'undefined' && 'speechSynthesis' in window
+
+  useEffect(() => {
+    if (!speechSupported) return
+    const synth = window.speechSynthesis
+    const loadVoices = () => {
+      const available = synth.getVoices()
+      setVoices(available)
+      const preferred = available.find((voice) => voice.lang.toLowerCase() === 'pt-br') || available.find((voice) => voice.lang.toLowerCase().startsWith('pt'))
+      if (preferred && !voiceURI) setVoiceURI(preferred.voiceURI)
+    }
+    loadVoices()
+    synth.addEventListener('voiceschanged', loadVoices)
+    return () => { synth.removeEventListener('voiceschanged', loadVoices); synth.cancel() }
+  }, [speechSupported, voiceURI])
+
+  function speakText() {
+    if (!speechSupported || !ttsText.trim()) return
+    const synth = window.speechSynthesis
+    synth.cancel()
+    const utterance = new SpeechSynthesisUtterance(ttsText.trim())
+    utterance.lang = 'pt-BR'
+    utterance.rate = 1
+    utterance.pitch = 1
+    utterance.voice = voices.find((voice) => voice.voiceURI === voiceURI) || voices.find((voice) => voice.lang.toLowerCase().startsWith('pt')) || null
+    utterance.onstart = () => setSpeaking(true)
+    utterance.onend = () => setSpeaking(false)
+    utterance.onerror = () => setSpeaking(false)
+    synth.speak(utterance)
+  }
+
+  function stopSpeaking() {
+    if (speechSupported) window.speechSynthesis.cancel()
+    setSpeaking(false)
+  }
 
   function connectKey() {
     const value = draftKey.trim()
@@ -78,9 +117,25 @@ export default function VoiceStudio() {
           </div>
         </div>
       )}
+      <div className="voice-tts-panel">
+        <div className="studio-panel-kicker"><AudioLines size={15} /> TEXT TO SPEECH · LOCAL BROWSER</div>
+        <h2>Leia seu texto em voz alta.</h2>
+        <p>Usa as vozes instaladas no seu dispositivo ou navegador. O texto não é enviado para um serviço externo.</p>
+        <textarea value={ttsText} onChange={(event) => setTtsText(event.target.value)} rows={4} maxLength={5000} placeholder="Digite ou cole um texto em português para ouvir…" />
+        <div className="voice-tts-controls">
+          <select value={voiceURI} onChange={(event) => setVoiceURI(event.target.value)} disabled={!voices.length}>
+            <option value="">Voz automática (português)</option>
+            {voices.map((voice) => <option key={voice.voiceURI} value={voice.voiceURI}>{voice.name} · {voice.lang}</option>)}
+          </select>
+          <button className="primary-button" onClick={speakText} disabled={!speechSupported || !ttsText.trim() || speaking}>Ouvir texto</button>
+          <button className="voice-stop-button" onClick={stopSpeaking} disabled={!speaking}>Parar</button>
+        </div>
+        {!speechSupported && <div className="voice-feature-note">Este navegador não oferece síntese de voz local. Experimente abrir o hub no Chrome ou em outro navegador compatível.</div>}
+        {speechSupported && voices.length === 0 && <div className="voice-feature-note">Nenhuma voz foi encontrada neste dispositivo. Instale uma voz em português nas configurações de fala do sistema.</div>}
+      </div>
       {error && <div className="studio-error" role="alert">{error}</div>}
       {accessKey && <button className="studio-disconnect" onClick={() => { sessionStorage.removeItem('mental-hub-access-key'); setAccessKey(''); setDraftKey(''); setTranscript('') }}>Desconectar chave desta sessão</button>}
-      <div className="voice-feature-note">Neste primeiro lançamento, o Voice Studio oferece transcrição de áudio. Síntese de voz em português ficará desativada até existir uma opção gratuita e tecnicamente adequada.</div>
+      <div className="voice-feature-note">A transcrição usa processamento em nuvem; a leitura em voz alta usa as vozes locais do dispositivo, quando disponíveis.</div>
     </section>
   )
 }
