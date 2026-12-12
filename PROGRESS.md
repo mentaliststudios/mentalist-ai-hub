@@ -37,7 +37,7 @@ Phases 2–7 — first usable AI workflows implemented; deployment and end-to-en
 - Validates message roles, message count, message size, request size, method, and same-origin browser requests.
 - Requires `HUB_ACCESS_KEY` as a Cloudflare Worker secret with at least 32 characters; browser stores the key only in sessionStorage.
 - Uses Cloudflare Workers AI binding; no third-party API key is embedded.
-- Twelve Worker API tests passed in a local Node 22 harness, covering health, access control, chat, coding, video planning, automation planning, transcription, image generation, and static asset fallback.
+- Thirteen Worker API tests passed in a local Node 22 harness, covering health, access control, chat, coding, video planning, automation planning, transcription, image generation, and static asset fallback.
 - The model endpoints and deployment have not yet passed an end-to-end test.
 - Cloudflare documents 10,000 free Neurons/day. Chat, transcription and image generation share this limit; it is not unlimited inference.
 
