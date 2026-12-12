@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { FormEvent } from 'react'
 import { Download, ImagePlus, KeyRound, LoaderCircle, Palette, RefreshCw, ShieldCheck } from 'lucide-react'
 import './ImageStudio.css'
 
@@ -18,7 +19,7 @@ export default function ImageStudio() {
     setError('')
   }
 
-  async function generate(event: React.FormEvent) {
+  async function generate(event: FormEvent) {
     event.preventDefault()
     if (!prompt.trim() || !accessKey || busy) return
     setBusy(true)
