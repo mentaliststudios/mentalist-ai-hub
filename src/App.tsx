@@ -11,7 +11,6 @@ import ChatView from './components/ChatView'
 import CodingLab from './components/CodingLab'
 import VideoStudio from './components/VideoStudio'
 import AutomationStudio from './components/AutomationStudio'
-import CodingLab from './components/CodingLab'
 import ImageStudio from './components/ImageStudio'
 import VoiceStudio from './components/VoiceStudio'
 
@@ -30,7 +29,7 @@ type HubModule = {
 const modules: HubModule[] = [
   { id: 'chat', name: 'AI Chat', category: 'Conversação', description: 'Converse com modelos de IA e compare respostas em um só lugar.', icon: MessageSquare, status: 'Em configuração', accent: 'violet', detail: 'Interface e endpoint protegidos implementados com Cloudflare Workers AI. A ativação depende da publicação do Worker.' },
   { id: 'coding', name: 'Coding Lab', category: 'Desenvolvimento', description: 'Gere, explique e revise código com um assistente de programação.', icon: Code2, status: 'Em configuração', accent: 'blue', detail: 'Assistente especializado integrado ao GLM-4.7-Flash. Não executa código nem altera repositórios.' },
-  { id: 'voice', name: 'Voice Studio', category: 'Áudio', description: 'Transcreva gravações em português com reconhecimento de fala Whisper.', icon: AudioLines, status: 'Em configuração', accent: 'orange', detail: 'Transcrição implementada com Whisper Large v3 Turbo via Workers AI. Síntese de voz em português permanece desativada até existir uma opção gratuita adequada.' },
+  { id: 'voice', name: 'Voice Studio', category: 'Áudio', description: 'Transcreva gravações em português com reconhecimento de fala Whisper.', icon: AudioLines, status: 'Em configuração', accent: 'orange', detail: 'Transcrição com Whisper via Workers AI e leitura em voz alta com as vozes instaladas no navegador.' },
   { id: 'image', name: 'Image Studio', category: 'Imagem', description: 'Gere imagens a partir de descrições com o modelo FLUX.1 Schnell.', icon: Image, status: 'Em configuração', accent: 'pink', detail: 'Geração de imagens implementada com FLUX.1 Schnell em 4 etapas via Workers AI. A ativação depende da publicação do Worker.' },
   { id: 'video', name: 'Video Studio', category: 'Vídeo', description: 'Crie roteiros, storyboards e prompts para geração de vídeo.', icon: Film, status: 'Pesquisa', accent: 'cyan', detail: 'Pré-produção e prompts implementados. O hub não renderiza vídeos: ainda não há uma opção de GPU hospedada, persistente e gratuita adequada.' },
   { id: 'automation', name: 'Automations', category: 'Produtividade', description: 'Desenhe fluxos e exporte workflows JSON para n8n.', icon: Workflow, status: 'Em configuração', accent: 'green', detail: 'Construtor de workflows n8n implementado com exportação JSON. A execução exige uma instância n8n e credenciais configuradas por você.' },
