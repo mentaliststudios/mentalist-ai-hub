@@ -23,14 +23,12 @@ A private, modular dashboard for discovering and using free and open-source AI t
 ## Modules
 | Module | Current implementation |
 |---|---|
-| AI Chat | Implemented against a protected Workers AI endpoint (GLM-4.7-Flash, MIT); deployment and real inference test pending |
-| Voice Studio | Whisper speech-to-text implemented; deployment and real transcription test pending |
-| Image Studio | FLUX.1 Schnell image generation implemented; deployment and real generation test pending |
-| Coding Lab | Planned; safe remote execution not yet selected |
-| Voice Studio | Research pending |
-| Image Studio | Research pending |
-| Video Studio | No reliable always-free hosted GPU path confirmed |
-| Automations | Research pending |
+| AI Chat | Protected GLM-4.7-Flash endpoint and conversation UI; deployment test pending |
+| Coding Lab | Specialized code generation/review assistant; no execution or repo writes |
+| Voice Studio | Whisper transcription (cloud) and browser-native text-to-speech |
+| Image Studio | Protected FLUX.1 Schnell generation endpoint |
+| Video Studio | Storyboard and video-prompt pre-production; no video rendering |
+| Automations | n8n workflow JSON builder/export; no workflow runtime included |
 
 ## Project status
 See [PROGRESS.md](./PROGRESS.md) and [PROJECT_PLAN.md](./PROJECT_PLAN.md).
