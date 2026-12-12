@@ -25,12 +25,8 @@ Phases 2–7 — first usable AI workflows implemented; deployment and end-to-en
 | Voice Studio endpoint | Implemented, untested | Whisper Large v3 Turbo, max 2 MB audio, Portuguese transcription |
 | Voice local TTS | Implemented | Browser Speech Synthesis API; depends on installed Portuguese voice |
 | Image Studio endpoint | Implemented, untested | FLUX.1 Schnell, 4-step image generation |
-| AI Chat deployment | Blocked on user setup | Cloudflare Git authorization and Worker secret required |
-| Coding Lab | Planned | Safe hosted execution options need research |
-| Voice Studio | Planned | Evaluate free cloud STT/TTS |
-| Image Studio | Planned | Evaluate free image inference |
-| Video Studio | Research | No free always-on GPU path confirmed |
-| Automations | Planned | Evaluate low-maintenance free runtime |
+| Cloudflare deployment | Blocked on user setup | Git authorization and Worker secret required |
+| Full UI typecheck/build | Pending | Earlier dashboard/chat baseline passed; newer modules need fresh CI run |
 
 ## Current implementation
 - Dashboard modules are not falsely marked as connected.
@@ -41,7 +37,7 @@ Phases 2–7 — first usable AI workflows implemented; deployment and end-to-en
 - Validates message roles, message count, message size, request size, method, and same-origin browser requests.
 - Requires `HUB_ACCESS_KEY` as a Cloudflare Worker secret; browser stores the key only in sessionStorage.
 - Uses Cloudflare Workers AI binding; no third-party API key is embedded.
-- Eight Worker API tests were run successfully in a local Node 22 test harness before the Video/Automation endpoints were added; those two routes have tests in the repository but still need a fresh test run.
+- Ten Worker API tests passed in a local Node 22 harness, covering health, access control, chat, coding, video planning, automation planning, transcription, image generation, and static asset fallback.
 - The model endpoints and deployment have not yet passed an end-to-end test.
 - Cloudflare documents 10,000 free Neurons/day. Chat, transcription and image generation share this limit; it is not unlimited inference.
 
@@ -51,7 +47,6 @@ Phases 2–7 — first usable AI workflows implemented; deployment and end-to-en
 - No paid plan or billing method should be enabled.
 
 ## Next actions
-1. Verify the new code with CI and a clean production build.
-2. Continue implementing viable no-cost modules.
-3. Complete responsive/accessibility review.
-4. Stop for Cloudflare authorization/secret setup only after all code-side work is ready.
+1. Obtain a fresh full CI run for the latest frontend modules and fix any type/build errors.
+2. Complete responsive/accessibility review and final hardening.
+3. Stop for Cloudflare Git authorization and Worker secret setup; then verify deployed inference end-to-end.
