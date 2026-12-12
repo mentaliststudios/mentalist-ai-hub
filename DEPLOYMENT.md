@@ -27,7 +27,7 @@ Cloudflare Workers Builds performs the build command and then deploys with Wrang
 3. Select `mentaliststudios/mentalist-ai-hub` and branch `main`.
 4. Set the Worker name to `mentalist-ai-hub` (must match `wrangler.toml`).
 5. Use the build and deploy commands above, then save/deploy.
-6. In the deployed Worker settings, add a secret named `HUB_ACCESS_KEY`. Choose a long, unique passphrase yourself and enter it directly in Cloudflare; do not paste it into GitHub, source code, or ChatGPT.
+6. In the deployed Worker settings, add a secret named `HUB_ACCESS_KEY`. Choose a unique passphrase of at least 32 characters yourself and enter it directly in Cloudflare; do not paste it into GitHub, source code, or ChatGPT.
 7. Confirm the AI binding named `AI` appears in the Worker settings. It is declared in `wrangler.toml`.
 8. Open the deployed `workers.dev` URL and choose AI Chat. Enter the same passphrase in the app. The app keeps it in sessionStorage for that browser tab/session only.
 
