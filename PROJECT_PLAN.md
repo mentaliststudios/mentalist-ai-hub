@@ -4,7 +4,7 @@
 A private, personal AI hub that centralizes access to carefully selected free/open-source tools. This is not a commercial SaaS.
 
 ## Non-negotiable constraints
-1. Free-first; no paid plans, purchases, or billable resources without explicit user approval.
+1. Free-first; no paid plans, purchases, or billable resources without explicit approval.
 2. Prefer cloud services and minimize user-operated infrastructure.
 3. Never commit API keys, tokens, passwords, or private credentials.
 4. Distinguish open-source code from model-weight licenses and hosted inference terms.
@@ -29,27 +29,28 @@ Acceptance: repository structure and decisions documented; initial build passes.
 Acceptance: dashboard loads, navigation works, layout adapts to mobile and desktop.
 
 ### Phase 2 — AI Chat
-- [ ] Compare free model providers and current quotas.
-- [ ] Choose secure server-side gateway.
-- [ ] Implement model selector, conversation UI, errors, and history.
-Acceptance: a real model request works without exposing credentials in browser code.
+- [x] Select Cloudflare Workers AI as the first provider path.
+- [x] Implement dedicated chat UI and protected server-side endpoint.
+- [x] Validate request shape, message size, same-origin browser calls, and access secret.
+- [ ] Deploy Worker and configure Workers AI binding/secret.
+- [ ] Run real end-to-end inference test.
+Acceptance: a real model request works without exposing provider credentials in browser code.
 
 ### Phase 3 — Coding Lab
-- [ ] Evaluate OpenHands and Aider, including runtime/hosting constraints.
+- [ ] Evaluate open-source coding assistants and runtime constraints.
 - [ ] Decide safe execution architecture.
 - [ ] Integrate only viable free paths.
-Acceptance: documented, usable coding workflow with explicit sandbox boundaries.
+Acceptance: usable coding workflow with explicit sandbox boundaries; no unrestricted server execution.
 
 ### Phase 4 — Voice Studio
-- [ ] Evaluate Kokoro TTS and Whisper STT deployment paths.
+- [ ] Evaluate free hosted speech-to-text and text-to-speech paths.
 - [ ] Verify model licenses, hardware needs, and cloud quotas.
-- [ ] Implement audio interface and supported workflows.
+- [ ] Implement only supported workflows.
 Acceptance: at least one working speech workflow with clear limitations.
 
 ### Phase 5 — Image Studio
-- [ ] Evaluate ComfyUI and Stable Diffusion-compatible options.
-- [ ] Verify model licenses and free inference options.
-- [ ] Implement prompt/result workflow.
+- [ ] Evaluate free image inference options and model licenses.
+- [ ] Implement prompt/result workflow if the free quota is viable.
 Acceptance: one working image workflow without mandatory paid infrastructure.
 
 ### Phase 6 — Video Studio
