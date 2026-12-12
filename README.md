@@ -15,9 +15,20 @@ A private, modular dashboard for discovering and using free and open-source AI t
 ## Development
 - Frontend: React + TypeScript + Vite.
 - Styling: custom responsive CSS.
-- Deployment target: Cloudflare Pages (Git integration) or Workers Static Assets, subject to account configuration.
-- Build: `npm ci` then `npm run build`.
-- Output: `dist/`.
+- Runtime: Cloudflare Worker + Static Assets + Workers AI binding.
+- Build: `npm install` then `npm run build`.
+- Deploy: Cloudflare Workers Builds, using `npx wrangler deploy`.
+- Static assets: `dist/`.
+
+## Modules
+| Module | Current implementation |
+|---|---|
+| AI Chat | Implemented against a protected Workers AI endpoint; deployment and real inference test pending |
+| Coding Lab | Planned; safe remote execution not yet selected |
+| Voice Studio | Research pending |
+| Image Studio | Research pending |
+| Video Studio | No reliable always-free hosted GPU path confirmed |
+| Automations | Research pending |
 
 ## Project status
 See [PROGRESS.md](./PROGRESS.md) and [PROJECT_PLAN.md](./PROJECT_PLAN.md).
