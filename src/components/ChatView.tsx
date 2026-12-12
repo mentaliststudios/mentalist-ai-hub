@@ -70,7 +70,7 @@ export default function ChatView() {
           <h1>AI <span>Chat.</span></h1>
           <p>Converse com um modelo de IA hospedado no Cloudflare Workers AI.</p>
         </div>
-        <div className="chat-model-pill"><span /> Llama 3.2 · 3B</div>
+        <div className="chat-model-pill"><span /> GLM 4.7 Flash · 30B-A3B</div>
       </div>
 
       {!accessKey ? (
