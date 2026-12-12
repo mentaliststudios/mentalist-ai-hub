@@ -50,7 +50,7 @@ export default {
       if (!isAuthorized(request, env, url)) return json({ error: "Acesso não autorizado. Confira a chave privada do hub." }, 401);
       if (!env.AI) return json({ error: "O binding Workers AI ainda não foi configurado." }, 503);
 
-      if (url.pathname === "/api/chat") {
+      if (url.pathname === "/api/chat" || url.pathname === "/api/code") {
         let body;
         try {
           const raw = await request.text();
@@ -79,7 +79,7 @@ export default {
         try {
           const result = await env.AI.run(CHAT_MODEL, {
             messages: [
-              { role: "system", content: "Você é o assistente do Mentalist AI Hub. Responda em português brasileiro por padrão, com clareza, precisão e honestidade. Se não souber algo, diga." },
+              { role: "system", content: url.pathname === "/api/code" ? "Você é o Mentalist Coding Lab, um engenheiro de software sênior. Responda em português brasileiro. Analise requisitos e código com precisão, proponha soluções seguras, explique decisões e forneça código completo quando solicitado. Use blocos Markdown com linguagem. Nunca afirme que executou, testou ou alterou arquivos. A plataforma não executa código nem modifica repositórios." : "Você é o assistente do Mentalist AI Hub. Responda em português brasileiro por padrão, com clareza, precisão e honestidade. Se não souber algo, diga." },
               ...messages,
             ],
             max_tokens: 1200,
