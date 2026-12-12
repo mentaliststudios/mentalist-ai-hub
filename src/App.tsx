@@ -9,6 +9,7 @@ import {
 
 import ChatView from './components/ChatView'
 import CodingLab from './components/CodingLab'
+import CodingLab from './components/CodingLab'
 import ImageStudio from './components/ImageStudio'
 import VoiceStudio from './components/VoiceStudio'
 
