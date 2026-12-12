@@ -30,6 +30,13 @@ A private, modular dashboard for discovering and using free and open-source AI t
 | Video Studio | Storyboard and video-prompt pre-production; no video rendering |
 | Automations | n8n workflow JSON builder/export; no workflow runtime included |
 
+## Kokoro MP3 via Google Colab (free, interactive)
+For users who need a downloadable MP3 without downloading the Kokoro model to their phone, the repository includes an interactive notebook:
+- [Open the Kokoro MP3 notebook in Google Colab](https://colab.research.google.com/github/mentaliststudios/mentalist-ai-hub/blob/main/notebooks/MENTALIST_Kokoro_MP3_ptBR.ipynb)
+- Run the notebook cells in order, paste the text when prompted, choose a Brazilian Portuguese voice, and download the generated MP3.
+- This is a manual, interactive workflow. The free Colab runtime is temporary and may be unavailable or disconnected; rerun the notebook when that happens.
+- The notebook does not expose a public API, run a persistent server, or automatically send generated audio back to the MENTALIST website. Colab's free managed runtimes are not intended for persistent web services or content-generation web UIs.
+
 ## Workspace and personal library
 - The visual dashboard uses a refined dark interface, larger readable typography, responsive cards, and subtle motion with reduced-motion support.
 - The Library stores conversations, generated audio, images, video storyboards/prompts, and transcripts in browser IndexedDB on the current device. No account sync or cloud backup is enabled.
