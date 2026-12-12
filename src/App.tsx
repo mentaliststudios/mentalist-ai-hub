@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import type { LucideIcon } from 'lucide-react'
 import {
   Activity, ArrowUpRight, AudioLines, Blocks, Check,
   ChevronDown, CircleHelp, Cpu, ExternalLink, Film, Github, Image,
