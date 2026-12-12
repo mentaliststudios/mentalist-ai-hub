@@ -20,7 +20,7 @@ Phases 2–7 — first usable AI workflows implemented; deployment and end-to-en
 | AI Chat UI | Implemented | Dedicated view, session-only access key, conversation UI |
 | Coding Lab | Implemented | Specialized coding assistant; explicitly does not execute or edit repositories |
 | Video Studio | Implemented (pre-production only) | Storyboard, scene breakdown and model prompts; no video rendering |
-| Automations | Implemented (builder only) | Generates n8n workflow JSON and exports valid output; no n8n runtime included |
+| Automations | Implemented (builder only) | Generates n8n workflow JSON with basic structural validation; no n8n runtime included |
 | AI Chat server endpoint | Implemented, untested | Cloudflare Worker, GLM-4.7-Flash (MIT), input limits and access-key check |
 | Voice Studio endpoint | Implemented, untested | Whisper Large v3 Turbo, max 2 MB audio, Portuguese transcription |
 | Voice local TTS | Implemented | Browser Speech Synthesis API; depends on installed Portuguese voice |
