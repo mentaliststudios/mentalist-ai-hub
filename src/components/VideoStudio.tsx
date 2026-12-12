@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Clapperboard, Clipboard, Film, KeyRound, LoaderCircle, ShieldCheck, Sparkles } from 'lucide-react'
 import './VideoStudio.css'
+import { saveLibraryItem } from '../lib/library'
 
 export default function VideoStudio() {
   const [accessKey, setAccessKey] = useState(() => sessionStorage.getItem('mental-hub-access-key') || '')
@@ -38,6 +39,7 @@ export default function VideoStudio() {
       const data = await response.json()
       if (!response.ok) throw new Error(data.error || 'Falha ao preparar o vídeo.')
       setAnswer(data.response)
+      await saveLibraryItem({ id: crypto.randomUUID(), kind: 'video', title: idea.trim().slice(0, 64) || 'Projeto de vídeo', createdAt: Date.now(), updatedAt: Date.now(), payload: { text: data.response, idea: idea.trim(), duration, format, style } })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Não foi possível conectar ao Video Studio.')
     } finally {
