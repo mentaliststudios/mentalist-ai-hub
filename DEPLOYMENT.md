@@ -16,7 +16,7 @@ The repository contains `wrangler.toml`:
 - Repository: `mentaliststudios/mentalist-ai-hub`
 - Production branch: `main`
 - Root directory: repository root
-- Build command: `npm install && npm run build`
+- Build command: `npm install && npm run typecheck && npm run test && npm run build`
 - Deploy command: `npx --yes wrangler@4 deploy`
 
 Cloudflare Workers Builds performs the build command and then deploys with Wrangler. The repository's Worker name must match the Cloudflare Worker name.
