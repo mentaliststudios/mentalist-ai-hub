@@ -18,7 +18,9 @@ Phase 2 — AI Chat implementation; foundation and dashboard shell are in place.
 | React + TypeScript + Vite foundation | Implemented | Typecheck/build confirmation still pending |
 | Dashboard shell | Implemented | Responsive navigation, catalog, search and settings |
 | AI Chat UI | Implemented | Dedicated view, session-only access key, conversation UI |
-| AI Chat server endpoint | Implemented, untested | Cloudflare Worker, Workers AI binding, input limits and access-key check |
+| AI Chat server endpoint | Implemented, untested | Cloudflare Worker, GLM-4.7-Flash (MIT), input limits and access-key check |
+| Voice Studio endpoint | Implemented, untested | Whisper Large v3 Turbo, max 2 MB audio, Portuguese transcription |
+| Image Studio endpoint | Implemented, untested | FLUX.1 Schnell, 4-step image generation |
 | AI Chat deployment | Blocked on user setup | Cloudflare Git authorization and Worker secret required |
 | Coding Lab | Planned | Safe hosted execution options need research |
 | Voice Studio | Planned | Evaluate free cloud STT/TTS |
@@ -29,13 +31,14 @@ Phase 2 — AI Chat implementation; foundation and dashboard shell are in place.
 ## Current implementation
 - Dashboard modules are not falsely marked as connected.
 - Added AI Chat to the main navigation.
-- Added a protected `POST /api/chat` Worker endpoint using `@cf/meta/llama-3.2-3b-instruct`.
+- Added protected `POST /api/chat`, `POST /api/transcribe`, and `POST /api/image` Worker endpoints.
+- Chat uses `@cf/zai-org/glm-4.7-flash` (MIT model license); transcription uses Whisper Large v3 Turbo (MIT); image generation uses FLUX.1 Schnell (Apache 2.0).
 - Added `/api/health` for deployment diagnostics.
 - Validates message roles, message count, message size, request size, method, and same-origin browser requests.
 - Requires `HUB_ACCESS_KEY` as a Cloudflare Worker secret; browser stores the key only in sessionStorage.
 - Uses Cloudflare Workers AI binding; no third-party API key is embedded.
-- The model endpoint and deployment have not yet passed an end-to-end test.
-- Cloudflare documentation currently states a 10,000-Neuron daily free allocation for Workers AI. This is a hard usage limit, not unlimited inference.
+- The model endpoints and deployment have not yet passed an end-to-end test.
+- Cloudflare documents 10,000 free Neurons/day. Chat, transcription and image generation share this limit; it is not unlimited inference.
 
 ## Current blockers / user action
 - To publish and test AI Chat, the user must connect this GitHub repository to Cloudflare Workers Builds and set a private Worker secret named `HUB_ACCESS_KEY`. The AI binding is declared in `wrangler.toml`.
