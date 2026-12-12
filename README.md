@@ -30,6 +30,11 @@ A private, modular dashboard for discovering and using free and open-source AI t
 | Video Studio | Storyboard and video-prompt pre-production; no video rendering |
 | Automations | n8n workflow JSON builder/export; no workflow runtime included |
 
+## Workspace and personal library
+- The visual dashboard uses a refined dark interface, larger readable typography, responsive cards, and subtle motion with reduced-motion support.
+- The Library stores conversations, generated audio, images, video storyboards/prompts, and transcripts in browser IndexedDB on the current device. No account sync or cloud backup is enabled.
+- Stored creations remain on this browser/device. Clearing site data or changing devices can remove or leave them unavailable; export/backup can be added separately.
+
 ## Project status
 See [PROGRESS.md](./PROGRESS.md) and [PROJECT_PLAN.md](./PROJECT_PLAN.md).
 
