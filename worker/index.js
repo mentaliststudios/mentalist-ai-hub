@@ -85,7 +85,14 @@ export default {
             ],
             max_tokens: 1200,
           });
-          const response = typeof result?.response === "string" ? result.response : "";
+          const choiceContent = result?.choices?.[0]?.message?.content;
+          const response = typeof result?.response === "string"
+            ? result.response
+            : typeof choiceContent === "string"
+              ? choiceContent
+              : Array.isArray(choiceContent)
+                ? choiceContent.map((part) => typeof part?.text === "string" ? part.text : "").join("")
+                : "";
           if (!response) return json({ error: "O provedor não retornou uma resposta utilizável." }, 502);
           return json({ response, model: CHAT_MODEL });
         } catch (error) {
