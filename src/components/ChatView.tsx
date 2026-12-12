@@ -26,15 +26,18 @@ export default function ChatView() {
     event.preventDefault()
     const next = draftKey.trim()
     if (!next) return
-    sessionStorage.setItem('mental-hub-access-key', next)
-    setAccessKey(next)
     setError('')
     try {
-      const response = await fetch('/api/health')
+      const response = await fetch('/api/health', { headers: { authorization: `Bearer ${next}` } })
       const data = await response.json()
-      setConfigured(Boolean(data.chatConfigured))
-    } catch {
+      if (!data.authorized) throw new Error('Chave inválida ou HUB_ACCESS_KEY ainda não configurada no Cloudflare.')
+      sessionStorage.setItem('mental-hub-access-key', next)
+      setAccessKey(next)
+      setConfigured(Boolean(data.aiConfigured))
+      if (!data.aiConfigured) setError('O binding Workers AI ainda não está configurado no Worker.')
+    } catch (err) {
       setConfigured(false)
+      setError(err instanceof Error ? err.message : 'Não foi possível verificar a conexão.')
     }
   }
 
