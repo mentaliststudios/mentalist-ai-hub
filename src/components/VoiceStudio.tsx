@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { AudioLines, Clipboard, Download, FileAudio, KeyRound, LoaderCircle, ShieldCheck, UploadCloud, Volume2 } from 'lucide-react'
 import './VoiceStudio.css'
+import { saveLibraryItem } from '../lib/library'
 
 const KOKORO_MODEL_BASE = 'https://huggingface.co/litert-community/Kokoro-82M/resolve/main/'
 
@@ -115,6 +116,9 @@ export default function VoiceStudio() {
       const nextUrl = URL.createObjectURL(wav)
       setNeuralAudioUrl(nextUrl)
       setNeuralAudioName('mentalist-kokoro-ptbr.wav')
+      const reader = new FileReader()
+      reader.onload = () => { void saveLibraryItem({ id: crypto.randomUUID(), kind: 'audio', title: ttsText.trim().slice(0, 64) || 'Narração Kokoro', createdAt: Date.now(), updatedAt: Date.now(), payload: { dataUrl: reader.result, text: ttsText.trim(), voice: neuralVoice } }) }
+      reader.readAsDataURL(wav)
       setNeuralStatus('ready')
     } catch (err) {
       setNeuralStatus('ready')
@@ -166,6 +170,7 @@ export default function VoiceStudio() {
       const data = await response.json()
       if (!response.ok) throw new Error(data.error || 'Falha ao transcrever o áudio.')
       setTranscript(data.text)
+      await saveLibraryItem({ id: crypto.randomUUID(), kind: 'transcript', title: file.name || 'Transcrição de áudio', createdAt: Date.now(), updatedAt: Date.now(), payload: { text: data.text } })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Não foi possível conectar ao serviço de transcrição.')
     } finally {
