@@ -113,7 +113,7 @@ export default {
           const result = await env.AI.run(WHISPER_MODEL, {
             audio: audioBase64,
             task: "transcribe",
-            language: "portuguese",
+            language: "pt",
           });
           const transcript = typeof result?.text === "string" ? result.text.trim() : "";
           if (!transcript) return json({ error: "Não foi possível identificar fala neste áudio." }, 422);
