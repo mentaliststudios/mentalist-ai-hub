@@ -1,6 +1,36 @@
-import { useEffect, useState } from 'react'
-import { AudioLines, Clipboard, FileAudio, KeyRound, LoaderCircle, ShieldCheck, UploadCloud } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { AudioLines, Clipboard, Download, FileAudio, KeyRound, LoaderCircle, ShieldCheck, UploadCloud, Volume2 } from 'lucide-react'
 import './VoiceStudio.css'
+
+const KOKORO_MODEL_BASE = 'https://huggingface.co/litert-community/Kokoro-82M/resolve/main/'
+
+function encodeWav(samples: Float32Array, sampleRate: number) {
+  const buffer = new ArrayBuffer(44 + samples.length * 2)
+  const view = new DataView(buffer)
+  const writeText = (offset: number, value: string) => {
+    for (let i = 0; i < value.length; i += 1) view.setUint8(offset + i, value.charCodeAt(i))
+  }
+  writeText(0, 'RIFF')
+  view.setUint32(4, 36 + samples.length * 2, true)
+  writeText(8, 'WAVE')
+  writeText(12, 'fmt ')
+  view.setUint32(16, 16, true)
+  view.setUint16(20, 1, true)
+  view.setUint16(22, 1, true)
+  view.setUint32(24, sampleRate, true)
+  view.setUint32(28, sampleRate * 2, true)
+  view.setUint16(32, 2, true)
+  view.setUint16(34, 16, true)
+  writeText(36, 'data')
+  view.setUint32(40, samples.length * 2, true)
+  let offset = 44
+  for (let i = 0; i < samples.length; i += 1) {
+    const sample = Math.max(-1, Math.min(1, samples[i]))
+    view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7fff, true)
+    offset += 2
+  }
+  return new Blob([buffer], { type: 'audio/wav' })
+}
 
 export default function VoiceStudio() {
   const [accessKey, setAccessKey] = useState(() => sessionStorage.getItem('mental-hub-access-key') || '')
@@ -11,6 +41,12 @@ export default function VoiceStudio() {
   const [error, setError] = useState('')
   const [copied, setCopied] = useState(false)
   const [ttsText, setTtsText] = useState('')
+  const [neuralVoice, setNeuralVoice] = useState('pf_dora')
+  const [neuralStatus, setNeuralStatus] = useState<'idle' | 'loading' | 'ready' | 'generating'>('idle')
+  const [neuralAudioUrl, setNeuralAudioUrl] = useState('')
+  const [neuralAudioName, setNeuralAudioName] = useState('')
+  const [runtimeMode, setRuntimeMode] = useState<'GPU' | 'CPU' | ''>('')
+  const neuralEngine = useRef<any>(null)
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([])
   const [voiceURI, setVoiceURI] = useState('')
   const [speaking, setSpeaking] = useState(false)
@@ -29,6 +65,62 @@ export default function VoiceStudio() {
     synth.addEventListener('voiceschanged', loadVoices)
     return () => { synth.removeEventListener('voiceschanged', loadVoices); synth.cancel() }
   }, [speechSupported, voiceURI])
+
+  useEffect(() => () => {
+    neuralEngine.current?.close?.()
+  }, [])
+
+  useEffect(() => {
+    if (!neuralAudioUrl) return
+    return () => URL.revokeObjectURL(neuralAudioUrl)
+  }, [neuralAudioUrl])
+
+  async function loadNeuralModel() {
+    if (neuralEngine.current || neuralStatus === 'loading') return
+    setNeuralStatus('loading')
+    setError('')
+    try {
+      const gpu = (navigator as Navigator & { gpu?: { requestAdapter: () => Promise<unknown> } }).gpu
+      const adapter = gpu ? await gpu.requestAdapter() : null
+      const useGpu = Boolean(adapter)
+      const modelFile = useGpu ? 'kokoro_int8_gpu_fp16.litertlm' : 'kokoro_int8_fp16.litertlm'
+      const { FilesetResolver, TextToSpeech } = await import('@mediapipe/tasks-audio')
+      const wasm = await FilesetResolver.forAudioTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-audio@1.4.0/wasm')
+      const engine = await TextToSpeech.createFromOptions(wasm, {
+        baseOptions: {
+          modelAssetPath: KOKORO_MODEL_BASE + modelFile,
+          delegate: useGpu ? 'GPU' : 'CPU',
+        },
+        defaultVoiceId: 'pf_dora',
+        speakingRate: 1,
+      })
+      neuralEngine.current = engine
+      setRuntimeMode(useGpu ? 'GPU' : 'CPU')
+      setNeuralStatus('ready')
+    } catch (err) {
+      neuralEngine.current?.close?.()
+      neuralEngine.current = null
+      setNeuralStatus('idle')
+      setError(err instanceof Error ? err.message : 'Não foi possível carregar o modelo Kokoro. Verifique a conexão e tente novamente.')
+    }
+  }
+
+  async function generateNeuralAudio() {
+    if (!ttsText.trim() || !neuralEngine.current || neuralStatus === 'generating') return
+    setNeuralStatus('generating')
+    setError('')
+    try {
+      const result = await neuralEngine.current.synthesize(ttsText.trim(), { voiceId: neuralVoice })
+      const wav = encodeWav(result.samples, result.sampleRateHz || 24000)
+      const nextUrl = URL.createObjectURL(wav)
+      setNeuralAudioUrl(nextUrl)
+      setNeuralAudioName('mentalist-kokoro-ptbr.wav')
+      setNeuralStatus('ready')
+    } catch (err) {
+      setNeuralStatus('ready')
+      setError(err instanceof Error ? err.message : 'Falha ao gerar a narração. Tente dividir o texto em partes menores.')
+    }
+  }
 
   function speakText() {
     if (!speechSupported || !ttsText.trim()) return
@@ -91,11 +183,31 @@ export default function VoiceStudio() {
   return (
     <section className="studio-workspace voice-workspace">
       <div className="studio-heading">
-        <div><div className="eyebrow"><span className="eyebrow-line" /> MENTALIST AUDIO LAB</div><h1>Voice <span>Studio.</span></h1><p>Transforme gravações em texto com reconhecimento de fala Whisper.</p></div>
-        <div className="studio-model-pill voice-pill"><AudioLines size={14} /> Whisper Large v3 Turbo</div>
+        <div><div className="eyebrow"><span className="eyebrow-line" /> MENTALIST AUDIO LAB</div><h1>Voice <span>Studio.</span></h1><p>Crie narrações neurais em português brasileiro e transcreva gravações.</p></div>
+        <div className="studio-model-pill voice-pill"><AudioLines size={14} /> Kokoro-82M · Neural TTS</div>
       </div>
+
+      <div className="voice-neural-panel">
+        <div className="studio-panel-kicker"><Volume2 size={15} /> NEURAL TEXT TO SPEECH · ON-DEVICE</div>
+        <h2>Gere uma narração natural.</h2>
+        <p>O Kokoro-82M gera áudio neural em português brasileiro diretamente no seu dispositivo. O texto não é enviado para um servidor de IA.</p>
+        <textarea value={ttsText} onChange={(event) => setTtsText(event.target.value)} rows={5} maxLength={5000} placeholder="Digite ou cole o roteiro que deseja transformar em narração…" />
+        <div className="voice-neural-controls">
+          <label><span>Voz</span><select value={neuralVoice} onChange={(event) => setNeuralVoice(event.target.value)}><option value="pf_dora">Dora · feminina</option><option value="pm_alex">Alex · masculina</option><option value="pm_santa">Santa · masculina</option></select></label>
+          {neuralStatus === 'idle' ? <button className="primary-button" onClick={loadNeuralModel}><AudioLines size={16} /> Carregar modelo</button> : neuralStatus === 'loading' ? <button className="primary-button" disabled><LoaderCircle className="spin" size={16} /> Carregando Kokoro…</button> : <button className="primary-button" onClick={generateNeuralAudio} disabled={!ttsText.trim() || neuralStatus === 'generating'}>{neuralStatus === 'generating' ? <><LoaderCircle className="spin" size={16} /> Gerando áudio…</> : <><Volume2 size={16} /> Gerar narração</>}</button>}
+        </div>
+        <div className="voice-neural-status">
+          {neuralStatus === 'idle' && 'Primeiro uso: baixa o modelo de aproximadamente 295 MB. Depois, a síntese acontece localmente.'}
+          {neuralStatus === 'loading' && 'Preparando o mecanismo neural e carregando o modelo. Não feche esta página.'}
+          {neuralStatus === 'ready' && `Modelo pronto · execução ${runtimeMode === 'GPU' ? 'acelerada por GPU' : 'em CPU (pode ser mais lenta)'} · áudio em WAV 24 kHz.`}
+          {neuralStatus === 'generating' && 'Sintetizando sua narração. Textos longos podem levar mais tempo.'}
+        </div>
+        {neuralAudioUrl && <div className="voice-audio-result"><audio controls src={neuralAudioUrl} /><a className="voice-download-link" href={neuralAudioUrl} download={neuralAudioName}><Download size={15} /> Baixar WAV</a></div>}
+        <div className="voice-feature-note">Modelo Kokoro-82M · licença Apache 2.0 · 3 vozes pt-BR. A primeira carga exige internet e cerca de 295 MB; a geração é feita no aparelho e não consome a cota do Workers AI. A velocidade depende do hardware e do suporte a WebGPU.</div>
+      </div>
+
       {!accessKey ? (
-        <div className="studio-connect-card"><KeyRound size={22} /><h2>Conecte seu espaço privado</h2><p>Use a mesma chave privada configurada no segredo HUB_ACCESS_KEY do Worker.</p><input type="password" value={draftKey} onChange={(event) => setDraftKey(event.target.value)} placeholder="Chave de acesso do hub" /><button className="primary-button" onClick={connectKey}>Conectar <ShieldCheck size={15} /></button></div>
+        <div className="studio-connect-card"><KeyRound size={22} /><h2>Conecte seu espaço privado</h2><p>Use a mesma chave privada configurada no segredo HUB_ACCESS_KEY do Worker para ativar a transcrição.</p><input type="password" value={draftKey} onChange={(event) => setDraftKey(event.target.value)} placeholder="Chave de acesso do hub" /><button className="primary-button" onClick={connectKey}>Conectar <ShieldCheck size={15} /></button></div>
       ) : (
         <div className="voice-studio-grid">
           <div className="voice-upload-panel">
@@ -117,11 +229,11 @@ export default function VoiceStudio() {
           </div>
         </div>
       )}
+
       <div className="voice-tts-panel">
-        <div className="studio-panel-kicker"><AudioLines size={15} /> TEXT TO SPEECH · LOCAL BROWSER</div>
-        <h2>Leia seu texto em voz alta.</h2>
-        <p>Usa as vozes instaladas no seu dispositivo ou navegador. O texto não é enviado para um serviço externo.</p>
-        <textarea value={ttsText} onChange={(event) => setTtsText(event.target.value)} rows={4} maxLength={5000} placeholder="Digite ou cole um texto em português para ouvir…" />
+        <div className="studio-panel-kicker"><AudioLines size={15} /> FALLBACK · BROWSER SPEECH</div>
+        <h2>Vozes instaladas no dispositivo.</h2>
+        <p>Alternativa rápida quando você não quiser carregar o modelo neural.</p>
         <div className="voice-tts-controls">
           <select value={voiceURI} onChange={(event) => setVoiceURI(event.target.value)} disabled={!voices.length}>
             <option value="">Voz automática (português)</option>
@@ -130,12 +242,13 @@ export default function VoiceStudio() {
           <button className="primary-button" onClick={speakText} disabled={!speechSupported || !ttsText.trim() || speaking}>Ouvir texto</button>
           <button className="voice-stop-button" onClick={stopSpeaking} disabled={!speaking}>Parar</button>
         </div>
-        {!speechSupported && <div className="voice-feature-note">Este navegador não oferece síntese de voz local. Experimente abrir o hub no Chrome ou em outro navegador compatível.</div>}
-        {speechSupported && voices.length === 0 && <div className="voice-feature-note">Nenhuma voz foi encontrada neste dispositivo. Instale uma voz em português nas configurações de fala do sistema.</div>}
+        {!speechSupported && <div className="voice-feature-note">Este navegador não oferece síntese de voz local.</div>}
+        {speechSupported && voices.length === 0 && <div className="voice-feature-note">Nenhuma voz foi encontrada neste dispositivo.</div>}
       </div>
+
       {error && <div className="studio-error" role="alert">{error}</div>}
       {accessKey && <button className="studio-disconnect" onClick={() => { sessionStorage.removeItem('mental-hub-access-key'); setAccessKey(''); setDraftKey(''); setTranscript('') }}>Desconectar chave desta sessão</button>}
-      <div className="voice-feature-note">A transcrição usa processamento em nuvem; a leitura em voz alta usa as vozes locais do dispositivo, quando disponíveis.</div>
+      <div className="voice-feature-note">A síntese Kokoro é local. A transcrição Whisper usa processamento em nuvem por meio do Cloudflare Workers AI.</div>
     </section>
   )
 }
